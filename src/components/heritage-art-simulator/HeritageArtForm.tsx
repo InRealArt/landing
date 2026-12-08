@@ -264,7 +264,7 @@ export default function HeritageArtForm({ onCalculate }: HeritageArtFormProps) {
             <Button
               type="button"
               action={handleNextStep}
-              additionalClassName="w-full bg-purpleColor"
+              additionalClassName="w-full bg-gold-accent"
               text={t('heritageArtSimulator.form.nextStep')}
               icon={<span>→</span>}
               center
@@ -336,7 +336,7 @@ export default function HeritageArtForm({ onCalculate }: HeritageArtFormProps) {
               <Button
                 type="button"
                 action={handlePreviousStep}
-                additionalClassName="bg-purpleColor"
+                additionalClassName="bg-gold-accent"
                 text={t('heritageArtSimulator.form.previousStep')}
                 center
               />
@@ -344,7 +344,7 @@ export default function HeritageArtForm({ onCalculate }: HeritageArtFormProps) {
               <Button
                 type="submit"
                 disabled={isLoading}
-                additionalClassName={`bg-purpleColor ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                additionalClassName={`bg-gold-accent ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
                 icon={isLoading ? <div className="animate-spin h-4 w-4 border border-[var(--ink-black)] border-t-transparent" /> : undefined}
                 text={isLoading ? t('heritageArtSimulator.form.calculateButton') : t('heritageArtSimulator.form.calculateButton')}
                 center

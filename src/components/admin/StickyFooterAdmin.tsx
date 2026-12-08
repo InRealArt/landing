@@ -143,7 +143,7 @@ export default function StickyFooterAdmin() {
         <h1 className="text-2xl font-bold">Gestion des Sticky Footers</h1>
         <button
           onClick={() => setIsFormOpen(true)}
-          className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700"
+          className="flex items-center gap-2 bg-gold-accent text-black px-4 py-2 rounded-lg hover:bg-gold-accent/90"
         >
           <Plus className="w-4 h-4" />
           Nouveau Sticky Footer
@@ -208,7 +208,7 @@ export default function StickyFooterAdmin() {
                 <button
                   type="button"
                   onClick={addSpecificPage}
-                  className="text-purple-600 hover:text-purple-800 text-sm"
+                  className="text-gold-accent hover:text-gold-accent/80 text-sm"
                 >
                   + Ajouter une page
                 </button>
@@ -274,7 +274,7 @@ export default function StickyFooterAdmin() {
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700"
+                className="bg-gold-accent text-black px-4 py-2 rounded-lg hover:bg-gold-accent/90"
               >
                 {editingId ? 'Mettre à jour' : 'Créer'}
               </button>

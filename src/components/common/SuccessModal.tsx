@@ -50,7 +50,7 @@ export default function SuccessModal({
               <div className="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center">
                 <CheckCircle className="w-12 h-12 text-white" />
               </div>
-              <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-purpleColor rounded-full flex items-center justify-center">
+              <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-gold-accent rounded-full flex items-center justify-center">
                 <Mail className="w-4 h-4 text-white" />
               </div>
             </div>
@@ -74,7 +74,7 @@ export default function SuccessModal({
           {/* Bouton de fermeture */}
           <Button
             text={closeButtonText}
-            additionalClassName="bg-purpleColor"
+            additionalClassName="bg-gold-accent"
             action={onClose}
             center
           />

@@ -212,7 +212,7 @@ export default function HeritageArtResults({ results, formData }: HeritageArtRes
           <Button
             action={handleSendPDF}
             disabled={isLoading}
-            additionalClassName={`w-full bg-purpleColor ${isLoading ? 'opacity-40 cursor-not-allowed' : ''}`}
+            additionalClassName={`w-full bg-gold-accent ${isLoading ? 'opacity-40 cursor-not-allowed' : ''}`}
             text={isLoading ? t('heritageArtSimulator.results.sending') : t('heritageArtSimulator.results.sendPDF')}
             icon={isLoading ? <div className="animate-spin h-4 w-4 border border-[var(--ink-black)] border-t-transparent" /> : <Send className="w-4 h-4" />}
             center

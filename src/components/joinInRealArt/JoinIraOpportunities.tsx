@@ -38,7 +38,7 @@ export default function JoinIraOpportunities({
             </h2>
             {/* <Button
               text={t(buttonTextKey)}
-              additionalClassName="bg-gold-accent w-fit border-0"
+              additionalClassName="bg-[var(--gold-accent)] w-fit border-0"
               icon={<ArrowRight />}
               link={buttonUrl}
               target={buttonUrl?.startsWith('#') ? '_self' : '_blank'}
@@ -76,7 +76,7 @@ export default function JoinIraOpportunities({
         </h2>
         <Button
           text={t(buttonTextKey)}
-          additionalClassName="bg-purpleColor w-fit"
+          additionalClassName="bg-gold-accent w-fit"
           icon={<ArrowRight />}
           link={buttonUrl}
           target={buttonUrl?.startsWith('#') ? '_self' : '_blank'}

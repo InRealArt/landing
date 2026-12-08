@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#6366F1',
+    color: '#b89c72',
     marginBottom: 10,
   },
   subtitle: {
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#333333',
     marginBottom: 10,
-    borderBottom: '2px solid #6366F1',
+    borderBottom: '2px solid #b89c72',
     paddingBottom: 5,
   },
   row: {
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   highlightRow: {
-    backgroundColor: '#f8f9ff',
+    backgroundColor: '#faf8f4',
     paddingHorizontal: 10,
     paddingVertical: 8,
     marginVertical: 5,
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   highlightValue: {
     fontSize: 14,
-    color: '#6366F1',
+    color: '#b89c72',
     fontWeight: 'bold',
     textAlign: 'right',
   },

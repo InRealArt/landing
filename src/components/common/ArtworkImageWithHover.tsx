@@ -33,7 +33,7 @@ export default function ArtworkImageWithHover({
 
   return (
     <div
-      className={`relative group overflow-hidden rounded-lg min-h-[400px] ring-1 ring-borderColor/50 hover:ring-purpleColor/30 transition-all duration-300 ${className}`}
+      className={`relative group overflow-hidden rounded-lg min-h-[400px] ring-1 ring-borderColor/50 hover:ring-gold-accent/30 transition-all duration-300 ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >

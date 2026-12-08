@@ -16,7 +16,7 @@ const MEDIUM_COLORS: Record<ArtistMedium, string> = {
   sculpture: '#0D9488',
   photographie: '#D97706',
   dessin: '#4F46E5',
-  autre: '#7C3AED',
+  autre: '#b89c72',
 }
 
 // Mappe le libellé libre d'ArtistSpecialty vers l'une des 5 catégories connues de la carte

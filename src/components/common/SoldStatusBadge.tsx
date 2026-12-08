@@ -17,13 +17,13 @@ export default function SoldStatusBadge({ isSold, className = '' }: SoldStatusBa
   return (
     <div className={`absolute top-3 right-3 z-10 ${className}`}>
       {/* Effet de glow en arrière-plan */}
-      <div className="absolute -inset-0.5 bg-gradient-to-r from-purpleColor/40 via-purpleColor/30 to-purpleColor/40 rounded-full blur-sm opacity-60 animate-pulse"></div>
+      <div className="absolute -inset-0.5 bg-gradient-to-r from-gold-accent/40 via-gold-accent/30 to-gold-accent/40 rounded-full blur-sm opacity-60 animate-pulse"></div>
       
       {/* Badge principal */}
-      <div className="relative px-3 py-1.5 bg-gradient-to-r from-purpleColor/20 via-purpleColor/15 to-purpleColor/20 backdrop-blur-md rounded-full border border-purpleColor/40 shadow-lg shadow-purpleColor/20 flex items-center gap-1.5 group">
+      <div className="relative px-3 py-1.5 bg-gradient-to-r from-gold-accent/20 via-gold-accent/15 to-gold-accent/20 backdrop-blur-md rounded-full border border-gold-accent/40 shadow-lg shadow-gold-accent/20 flex items-center gap-1.5 group">
         {/* Icône de verrouillage pour évoquer l'exclusivité */}
         <svg
-          className="w-3 h-3 text-purpleColor group-hover:scale-110 transition-transform duration-300"
+          className="w-3 h-3 text-gold-accent group-hover:scale-110 transition-transform duration-300"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -38,7 +38,7 @@ export default function SoldStatusBadge({ isSold, className = '' }: SoldStatusBa
         </svg>
         
         {/* Texte avec effet de brillance */}
-        <span className="text-xs font-semibold bricolage-grotesque text-purpleColor tracking-wide relative">
+        <span className="text-xs font-semibold bricolage-grotesque text-gold-accent tracking-wide relative">
           {t('artwork.sold') || 'Vendu'}
           {/* Effet de brillance au survol */}
           <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000"></span>
@@ -46,7 +46,7 @@ export default function SoldStatusBadge({ isSold, className = '' }: SoldStatusBa
         
         {/* Petite étoile pour l'exclusivité */}
         <svg
-          className="w-2.5 h-2.5 text-purpleColor/70"
+          className="w-2.5 h-2.5 text-gold-accent/70"
           fill="currentColor"
           viewBox="0 0 20 20"
           xmlns="http://www.w3.org/2000/svg"

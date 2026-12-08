@@ -4,7 +4,7 @@ export default function BlogPostLoading() {
       {/* Progress bar */}
       <div className="fixed top-0 left-0 right-0 z-[9999] h-[3px] overflow-hidden">
         <div
-          className="h-full bg-purpleColor"
+          className="h-full bg-gold-accent"
           style={{
             width: '100%',
             animation: 'ira-progress 1.8s ease-in-out infinite',
@@ -31,7 +31,7 @@ export default function BlogPostLoading() {
           {/* Main content */}
           <div>
             {/* Category pill */}
-            <div className="h-6 w-28 rounded-full bg-purpleColor/20 animate-pulse mb-6" />
+            <div className="h-6 w-28 rounded-full bg-gold-accent/20 animate-pulse mb-6" />
 
             {/* Title */}
             <div className="space-y-3 mb-6">

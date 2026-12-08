@@ -64,7 +64,7 @@ export default function ContactModal({ isOpen, onClose, title, message }: Contac
           
           <a
             href="mailto:teaminrealart@gmail.com"
-            className="inline-flex items-center justify-center px-6 py-3 bg-purpleColor text-textColor rounded-lg hover:bg-purpleColor/90 transition-colors font-medium"
+            className="inline-flex items-center justify-center px-6 py-3 bg-gold-accent text-textColor rounded-lg hover:bg-gold-accent/90 transition-colors font-medium"
           >
             teaminrealart@gmail.com
           </a>

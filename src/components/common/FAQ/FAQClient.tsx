@@ -32,7 +32,7 @@ export default function FAQClient({
         <p className="mt-8">{faqDescription}</p>
         <Button
           text={`${t('buttons.readMore')} ${t('nav.faq')}`}
-          additionalClassName="bg-purpleColor mt-8"
+          additionalClassName="bg-gold-accent mt-8"
           link="/faq"
         />
       </div>

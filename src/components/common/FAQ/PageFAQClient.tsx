@@ -62,7 +62,7 @@ const PageFAQClient = ({
           />
           <Button
             text={t('buttons.viewGlobalFAQ')}
-            additionalClassName="bg-purpleColor"
+            additionalClassName="bg-gold-accent"
             link="/faq"
           />
         </div>

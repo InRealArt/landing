@@ -299,7 +299,7 @@ export default function ArtworkLeaseForm({ onCalculate, headingLevel = 'h1' }: A
           <Button
             type="submit"
             disabled={isCalculating}
-            additionalClassName={`flex-1 bg-purpleColor ${isCalculating ? 'opacity-50 cursor-not-allowed' : ''}`}
+            additionalClassName={`flex-1 bg-gold-accent ${isCalculating ? 'opacity-50 cursor-not-allowed' : ''}`}
             text={isCalculating ? t('loaSimulator.form.calculating') : t('loaSimulator.form.calculate')}
             icon={isCalculating ? <div className="animate-spin h-4 w-4 border border-[var(--ink-black)] border-t-transparent" /> : <Calculator className="w-4 h-4" />}
             center

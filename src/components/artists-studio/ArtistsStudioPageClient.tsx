@@ -20,7 +20,7 @@ const MEDIUM_COLORS = [
   { color: '#0D9488', key: 'sculpture' },
   { color: '#D97706', key: 'photographie' },
   { color: '#4F46E5', key: 'dessin' },
-  { color: '#7C3AED', key: 'autre' },
+  { color: '#b89c72', key: 'autre' },
 ] as const
 
 type Props = {
@@ -78,7 +78,7 @@ export default function ArtistsStudioPageClient({ artists }: Props) {
         {/* Background blobs */}
         <div className="absolute inset-0 opacity-10 pointer-events-none">
           <div className="absolute -top-12 -left-12 w-96 h-96 rounded-full bg-gold-accent blur-3xl" />
-          <div className="absolute top-1/2 -right-12 w-80 h-80 rounded-full bg-purple-600 blur-3xl" />
+          <div className="absolute top-1/2 -right-12 w-80 h-80 rounded-full bg-gold-accent blur-3xl" />
         </div>
       </header>
 

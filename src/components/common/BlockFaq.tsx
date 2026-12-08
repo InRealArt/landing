@@ -29,7 +29,7 @@ const BlockFaq = ({
         </p>
         <Button
           text={buttonText || t('home.faq.button')}
-          additionalClassName="bg-purpleColor"
+          additionalClassName="bg-gold-accent"
           icon={<ArrowRight />}
           center
           link={link || "faq"}

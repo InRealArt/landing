@@ -34,10 +34,10 @@ export default function LoadingSpinner({
       {/* Spinner personnalisé avec double anneau */}
       <div className="relative">
         {/* Anneau principal */}
-        <div className={`${sizeClasses[size]} border-4 border-purpleColor/20 border-t-purpleColor rounded-full animate-spin`}></div>
+        <div className={`${sizeClasses[size]} border-4 border-gold-accent/20 border-t-gold-accent rounded-full animate-spin`}></div>
         {/* Anneau secondaire (rotation inverse) */}
         <div 
-          className={`absolute inset-0 ${sizeClasses[size]} border-4 border-transparent border-t-purpleColor/60 rounded-full animate-spin`}
+          className={`absolute inset-0 ${sizeClasses[size]} border-4 border-transparent border-t-gold-accent/60 rounded-full animate-spin`}
           style={{ 
             animationDirection: 'reverse', 
             animationDuration: '1.5s' 

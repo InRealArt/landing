@@ -52,42 +52,42 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         <nav className="flex flex-col gap-6 bricolage-grotesque font-semibold text-xl">
           <Link
             href="/artists"
-            className={`${pathname === '/artists' ? 'text-purpleColor' : 'text-textColor'} py-2 border-b border-textColor/10`}
+            className={`${pathname === '/artists' ? 'text-gold-accent' : 'text-textColor'} py-2 border-b border-textColor/10`}
             onClick={onClose}
           >
             {t('nav.artists')}
           </Link>
           <Link
             href="/agence"
-            className={`${pathname === '/agence' ? 'text-purpleColor' : 'text-textColor'} py-2 border-b border-textColor/10`}
+            className={`${pathname === '/agence' ? 'text-gold-accent' : 'text-textColor'} py-2 border-b border-textColor/10`}
             onClick={onClose}
           >
             {t('nav.agence')}
           </Link>
           <Link
             href="/media"
-            className={`${pathname === '/media' ? 'text-purpleColor' : 'text-textColor'} py-2 border-b border-textColor/10`}
+            className={`${pathname === '/media' ? 'text-gold-accent' : 'text-textColor'} py-2 border-b border-textColor/10`}
             onClick={onClose}
           >
             {t('nav.media')}
           </Link>
           <Link
             href="/usecase"
-            className={`${pathname === '/usecase' ? 'text-purpleColor' : 'text-textColor'} py-2 border-b border-textColor/10`}
+            className={`${pathname === '/usecase' ? 'text-gold-accent' : 'text-textColor'} py-2 border-b border-textColor/10`}
             onClick={onClose}
           >
             {t('nav.capital')}
           </Link>
           <Link
             href="/team"
-            className={`${pathname === '/team' ? 'text-purpleColor' : 'text-textColor'} py-2 border-b border-textColor/10`}
+            className={`${pathname === '/team' ? 'text-gold-accent' : 'text-textColor'} py-2 border-b border-textColor/10`}
             onClick={onClose}
           >
             {t('nav.aboutInRealArt')}
           </Link>
           <Link
             href="/presale"
-            className={`${pathname === '/presale' ? 'text-purpleColor' : 'text-textColor'} py-2 border-b border-textColor/10`}
+            className={`${pathname === '/presale' ? 'text-gold-accent' : 'text-textColor'} py-2 border-b border-textColor/10`}
             onClick={onClose}
           >
             {t('nav.galerie')}
@@ -97,7 +97,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         <div className="mt-16">
           <Button
             text={t('nav.contact')}
-            additionalClassName="bg-purpleColor w-full"
+            additionalClassName="bg-gold-accent w-full"
             icon={<Phone />}
             center
             link="/contact"

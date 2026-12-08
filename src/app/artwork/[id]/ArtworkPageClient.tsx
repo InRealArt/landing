@@ -60,7 +60,7 @@ export default function ArtworkPageClient({ artwork, artist, relatedArtworks }: 
     <>
       <div className="container mx-auto px-4 py-8 pt-headerSize">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          <div className="relative rounded-lg overflow-hidden min-h-[400px] border border-borderColor shadow-lg hover:shadow-xl transition-all duration-300 hover:border-purpleColor/30">
+          <div className="relative rounded-lg overflow-hidden min-h-[400px] border border-borderColor shadow-lg hover:shadow-xl transition-all duration-300 hover:border-gold-accent/30">
             <ArtworkImageWithHover
               src={artwork.imageUrl}
               alt={artworkName}

@@ -123,7 +123,7 @@ export default function Possibilities() {
         <div className="flex justify-center">
           <Button
             text={t('companies.possibilities.contactButton')}
-            additionalClassName="bg-purpleColor"
+            additionalClassName="bg-gold-accent"
             icon={<ArrowRight size={12} />}
             center
             link="/contact"

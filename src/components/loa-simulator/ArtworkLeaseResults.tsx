@@ -167,7 +167,7 @@ export default function ArtworkLeaseResults({ leaseResults, comparison, formData
         <Button
           action={handleSendPDF}
           disabled={isSendingPDF || !formData}
-          additionalClassName={`w-full bg-purpleColor ${!formData || isSendingPDF ? 'opacity-40 cursor-not-allowed' : ''}`}
+          additionalClassName={`w-full bg-gold-accent ${!formData || isSendingPDF ? 'opacity-40 cursor-not-allowed' : ''}`}
           center
           text={isSendingPDF ? t('loaSimulator.form.sendingPDF') : t('loaSimulator.form.sendPDF')}
           icon={isSendingPDF ? <div className="animate-spin h-4 w-4 border border-[var(--ink-black)] border-t-transparent" /> : <Send className="w-4 h-4" />}

@@ -133,7 +133,7 @@ const CookieTester = ({ onDeleteCookies }: CookieTesterProps) => {
       {/* Bouton flottant */}
       {/* <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-purple-600 text-white p-3 rounded-full shadow-lg hover:bg-purple-700 transition-colors z-[60]"
+        className="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-gold-accent text-white p-3 rounded-full shadow-lg hover:bg-gold-accent/90 transition-colors z-[60]"
         title="Testeur de cookies"
       >
         🍪

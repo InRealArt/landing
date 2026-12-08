@@ -290,7 +290,7 @@ export default function ArtSalonForm({ onCalculate, salonId, salonName }: ArtSal
             icon={<Calculator className="w-4 h-4" />}
             iconBefore={true}
             center={true}
-            additionalClassName="flex-1 bg-purpleColor"
+            additionalClassName="flex-1 bg-gold-accent"
           />
         </div>
       </form>

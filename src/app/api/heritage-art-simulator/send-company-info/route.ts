@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     // Template for company notification
     const companyTemplate = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #7c3aed; margin-bottom: 20px;">🎯 Demande de contact - Simulateur Patrimoine & Art</h2>
+        <h2 style="color: #b89c72; margin-bottom: 20px;">🎯 Demande de contact - Simulateur Patrimoine & Art</h2>
         
         <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
           <h3 style="color: #333; margin-top: 0;">👤 Informations du prospect</h3>
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
           </p>
         </div>
 
-        <div style="background-color: #7c3aed; color: white; padding: 15px; border-radius: 8px;">
+        <div style="background-color: #7a5f32; color: white; padding: 15px; border-radius: 8px;">
           <p style="margin: 0; font-weight: bold;">📞 Prochaines étapes</p>
           <p style="margin: 5px 0 0 0; font-size: 14px;">
             1. Contacter le prospect dans les 24h<br>
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     // Template for user confirmation
     const userTemplate = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #7c3aed; margin-bottom: 20px;">🎨 Demande de contact reçue - InRealArt</h2>
+        <h2 style="color: #b89c72; margin-bottom: 20px;">🎨 Demande de contact reçue - InRealArt</h2>
         
         <p>Bonjour ${escapeHtml(personalInfo.firstName)} ${escapeHtml(personalInfo.lastName)},</p>
         
@@ -102,7 +102,7 @@ export async function POST(request: Request) {
 
         <p>En attendant, n'hésitez pas à explorer notre plateforme et découvrir nos œuvres d'art exclusives.</p>
         
-        <div style="background-color: #7c3aed; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
+        <div style="background-color: #7a5f32; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
           <p style="margin: 0; font-weight: bold;">🎨 InRealArt</p>
           <p style="margin: 5px 0 0 0; font-size: 14px;">Votre partenaire pour l'art et le patrimoine</p>
           <p style="margin: 10px 0 0 0; font-size: 14px;">

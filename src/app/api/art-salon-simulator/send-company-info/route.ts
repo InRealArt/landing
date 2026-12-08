@@ -8,7 +8,7 @@ function createArtSalonAdminEmailTemplate(formData: ArtSalonInputs, results: Art
   
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #7c3aed; margin-bottom: 20px;">🎟️ Nouvelle simulation de salon d'art</h2>
+      <h2 style="color: #b89c72; margin-bottom: 20px;">🎟️ Nouvelle simulation de salon d'art</h2>
       
       <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
         <h3 style="color: #333; margin-top: 0;">Informations personnelles</h3>
@@ -34,7 +34,7 @@ function createArtSalonAdminEmailTemplate(formData: ArtSalonInputs, results: Art
         <p><strong>Pass salon:</strong> ${breakdown.pass}€</p>
         ${breakdown.comfortSupplement > 0 ? `<p><strong>Supplément confort:</strong> ${breakdown.comfortSupplement}€</p>` : ''}
         <hr style="margin: 15px 0;">
-        <p style="font-size: 18px; font-weight: bold; color: #7c3aed;">
+        <p style="font-size: 18px; font-weight: bold; color: #b89c72;">
           <strong>TOTAL TTC: ${breakdown.total}€</strong>
         </p>
       </div>

@@ -58,7 +58,7 @@ export default function JoinIraHero({ title, subtitle, buttonText, buttonUrl }: 
               />
               <Button 
                 text={t(buttonText)} 
-                additionalClassName="bg-purpleColor flex w-fit text-sm sm:text-base px-4 py-2 sm:px-6 sm:py-3" 
+                additionalClassName="bg-gold-accent flex w-fit text-sm sm:text-base px-4 py-2 sm:px-6 sm:py-3" 
                 icon={<ArrowRight />} 
                 center 
                 link={buttonUrl}

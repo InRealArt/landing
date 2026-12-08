@@ -180,7 +180,7 @@ export default function ArtSalonResults({ results, formData }: ArtSalonResultsPr
         <Button
           action={handleSendPDF}
           disabled={isSendingPDF || !formData}
-          additionalClassName={`w-full ${!formData || isSendingPDF ? 'opacity-40 cursor-not-allowed' : ''} bg-purpleColor`}
+          additionalClassName={`w-full ${!formData || isSendingPDF ? 'opacity-40 cursor-not-allowed' : ''} bg-gold-accent`}
           center
           text={isSendingPDF ? 'Envoi...' : t('artSalonSimulator.pdf.downloadButton')}
           icon={isSendingPDF ? <div className="animate-spin h-4 w-4 border border-[var(--ink-black)] border-t-transparent" /> : <Send className="w-4 h-4" />}

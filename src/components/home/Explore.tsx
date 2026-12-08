@@ -165,7 +165,7 @@ export default function Explore() {
                 <Button
                   link={item.button.link}
                   text={t(item.button.textKey)}
-                  additionalClassName="bg-purpleColor text-white border-purpleColor hover:bg-transparent hover:text-white"
+                  additionalClassName="bg-gold-accent text-white border-gold-accent hover:bg-transparent hover:text-white"
                   icon={<ArrowRight size={14} />}
                   data-umami-event={item.button.umamiEvent}
                 />

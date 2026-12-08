@@ -75,7 +75,7 @@ export default function GameHero({ game }: GameHeroProps) {
           >
             <Button
               center
-              additionalClassName='w-full bg-purpleColor hover:bg-purpleColor/90 transition-colors'
+              additionalClassName='w-full bg-gold-accent hover:bg-gold-accent/90 transition-colors'
               text={t.hero.participate}
               action={() => {
                 const registrationForm = document.querySelector('#registration-form');

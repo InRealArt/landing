@@ -175,18 +175,18 @@ export async function generateLeasingPDF(
     const margin = 20
     const contentWidth = pageWidth - (margin * 2)
 
-    // Light purple background (#f8f8ff)
-    doc.setFillColor(248, 248, 255)
+    // Light warm background (#faf8f4)
+    doc.setFillColor(250, 248, 244)
     doc.rect(0, 0, pageWidth, pageHeight, 'F')
 
-    // Main title - Times New Roman with purple color (#6052ff)
+    // Main title - Times New Roman with gold color (#b89c72)
     doc.setFont(fontFamily, 'normal')
     doc.setFontSize(32)
-    doc.setTextColor(96, 82, 255)
+    doc.setTextColor(184, 156, 114)
     doc.text('Rapport de simulation', pageWidth / 2, 20, { align: 'center' })
     doc.setFont(fontFamily, 'normal')
     doc.setFontSize(32)
-    doc.setTextColor(96, 82, 255)
+    doc.setTextColor(184, 156, 114)
     doc.text('leasing d\'œuvres d\'art', pageWidth / 2, 32, { align: 'center' })
 
     yPosition = 50
@@ -332,14 +332,14 @@ export async function generateArtSalonPDF(
     const margin = 20
     const contentWidth = pageWidth - (margin * 2)
 
-    // Light purple background (#f8f8ff)
-    doc.setFillColor(248, 248, 255)
+    // Light warm background (#faf8f4)
+    doc.setFillColor(250, 248, 244)
     doc.rect(0, 0, pageWidth, pageHeight, 'F')
 
-    // Main title - purple color (#6052ff)
+    // Main title - gold color (#b89c72)
     doc.setFont(fontFamily, 'normal')
     doc.setFontSize(32)
-    doc.setTextColor(96, 82, 255)
+    doc.setTextColor(184, 156, 114)
     doc.text('Simulateur - Visite salon d\'art', pageWidth / 2, 20, { align: 'center' })
 
     yPosition = 45
@@ -407,13 +407,13 @@ export async function generateArtSalonPDF(
     }
 
     // Total with emphasis
-    doc.setDrawColor(124, 58, 237) // Purple line
+    doc.setDrawColor(184, 156, 114) // Gold line
     doc.setLineWidth(1)
     doc.line(margin + 5, nextY + 2, margin + contentWidth - 5, nextY + 2)
     
     doc.setFont(fontFamily, 'bold')
     doc.setFontSize(12)
-    doc.setTextColor(124, 58, 237) // Purple text for total
+    doc.setTextColor(184, 156, 114) // Gold text for total
     doc.text('TOTAL :', margin + 5, nextY + 8)
     doc.text(formatCurrency(results.breakdown.total), margin + contentWidth - 15, nextY + 8, { align: 'right' })
 

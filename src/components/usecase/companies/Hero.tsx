@@ -45,7 +45,7 @@ export default function Hero() {
           <div data-anim="companies-hero-btn">
             <Button
               text={t('companies.hero.button')}
-              additionalClassName="bg-purpleColor !border-white/40 !text-white"
+              additionalClassName="bg-gold-accent !border-white/40 !text-white"
               link="/contact"
             />
           </div>

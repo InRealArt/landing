@@ -34,7 +34,7 @@ export const createUserEmailTemplate = (formData: FormData, leaseResults: LeaseR
             background-color: white;
         }
         .header {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            background: linear-gradient(135deg, #8a6d40 0%, #6e5530 100%);
             color: white;
             padding: 30px 20px;
             text-align: center;
@@ -78,7 +78,7 @@ export const createUserEmailTemplate = (formData: FormData, leaseResults: LeaseR
             font-size: 12px;
         }
         .cta-button {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            background: linear-gradient(135deg, #8a6d40 0%, #6e5530 100%);
             color: white;
             padding: 12px 24px;
             text-decoration: none;
@@ -153,7 +153,7 @@ export const createAdminEmailTemplate = (formData: FormData, leaseResults?: Leas
             background-color: white;
         }
         .header {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            background: linear-gradient(135deg, #8a6d40 0%, #6e5530 100%);
             color: white;
             padding: 30px 20px;
             text-align: center;
@@ -174,7 +174,7 @@ export const createAdminEmailTemplate = (formData: FormData, leaseResults?: Leas
             margin: 20px 0;
         }
         .info-box h3 {
-            color: #6366f1;
+            color: #b89c72;
             margin-top: 0;
         }
         .info-box ul {
@@ -311,7 +311,7 @@ export const createGameRegistrationUserTemplate = (name: string, artworkName: st
                     background-color: white;
                 }
                 .header {
-                    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+                    background: linear-gradient(135deg, #8a6d40 0%, #6e5530 100%);
                     color: white;
                     padding: 30px 20px;
                     text-align: center;
@@ -376,7 +376,7 @@ export const createGameRegistrationUserTemplate = (name: string, artworkName: st
                 background-color: white;
             }
             .header {
-                background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+                background: linear-gradient(135deg, #8a6d40 0%, #6e5530 100%);
                 color: white;
                 padding: 30px 20px;
                 text-align: center;
@@ -443,7 +443,7 @@ export const createGameRegistrationAdminTemplate = (name: string, email: string,
                     background-color: white;
                 }
                 .header {
-                    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+                    background: linear-gradient(135deg, #8a6d40 0%, #6e5530 100%);
                     color: white;
                     padding: 30px 20px;
                     text-align: center;
@@ -520,7 +520,7 @@ export const createGameRegistrationAdminTemplate = (name: string, email: string,
                 background-color: white;
             }
             .header {
-                background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+                background: linear-gradient(135deg, #8a6d40 0%, #6e5530 100%);
                 color: white;
                 padding: 30px 20px;
                 text-align: center;

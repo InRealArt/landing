@@ -23,7 +23,7 @@ export default function ExpertSection() {
         </p>
         <Button 
           text={t('artistPage.seeMarketplace')} 
-          additionalClassName="bg-purpleColor" 
+          additionalClassName="bg-gold-accent" 
           icon={<ArrowRight />}
           link="/presale" 
         />

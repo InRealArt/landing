@@ -23,7 +23,7 @@ const isCta = (
   additionalClassName: string | undefined,
   type: 'button' | 'submit' | 'reset',
 ): boolean => {
-  if (!additionalClassName?.includes('bg-purpleColor')) return false;
+  if (!additionalClassName?.includes('bg-gold-accent')) return false;
   if (type === 'reset') return false;
   return !FORM_BUTTON_MARKERS.some((marker) => additionalClassName.includes(marker));
 };
@@ -44,9 +44,9 @@ const Button = ({
 }: Props) => {
   const useCta = isCta(additionalClassName, type);
 
-  // Filtrer bg-purpleColor des classes additionnelles pour btn-cta (évite conflit couleur)
+  // Filtrer bg-gold-accent des classes additionnelles pour btn-cta (évite conflit couleur)
   const extraClasses = useCta
-    ? (additionalClassName ?? '').replace('bg-purpleColor', '').trim()
+    ? (additionalClassName ?? '').replace('bg-gold-accent', '').trim()
     : additionalClassName ?? '';
 
   const className = useCta

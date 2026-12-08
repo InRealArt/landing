@@ -4,7 +4,7 @@ export default function BlogCategoryLoading() {
       {/* Progress bar */}
       <div className="fixed top-0 left-0 right-0 z-[9999] h-[3px] overflow-hidden">
         <div
-          className="h-full bg-purpleColor"
+          className="h-full bg-gold-accent"
           style={{ animation: 'ira-progress 1.8s ease-in-out infinite' }}
         />
         <style>{`

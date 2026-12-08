@@ -36,7 +36,7 @@ export default function PersonTypeSelection() {
               </p>
               <Button 
                 text={t('buttons.readMore')} 
-                additionalClassName="bg-purpleColor w-full justify-center mt-auto" 
+                additionalClassName="bg-gold-accent w-full justify-center mt-auto" 
                 icon={<ArrowRight />} 
                 link={personType.link}
                 data-umami-event={`join-readmore-${personType.link.replace('/', '')}-click`}

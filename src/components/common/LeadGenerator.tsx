@@ -137,7 +137,7 @@ const LeadGenerator = ({
           <div className="flex justify-center md:justify-start mt-4">
             <Button
               text={buttonTextKey || 'Action'}
-              additionalClassName="bg-purple-600 hover:bg-purple-700 text-white border-purple-600 hover:border-purple-700 transition-all duration-300 rounded-full px-6 py-2 text-sm font-medium"
+              additionalClassName="bg-gold-accent hover:bg-gold-accent/90 text-white border-gold-accent hover:border-gold-accent/90 transition-all duration-300 rounded-full px-6 py-2 text-sm font-medium"
               link={buttonLink}
               action={onCtaClick}
             />

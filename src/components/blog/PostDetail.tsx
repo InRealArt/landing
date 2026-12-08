@@ -113,7 +113,7 @@ export default function PostDetail({ viewedPostId, contentByLang }: PostDetailPr
           <div className="mt-16 pt-8 border-t border-[var(--border-light)]">
             <Button
               text={t('blog.backToBlog')}
-              additionalClassName="bg-purpleColor"
+              additionalClassName="bg-gold-accent"
               link="/blog"
             />
           </div>

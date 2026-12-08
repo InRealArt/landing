@@ -182,7 +182,7 @@ export default function GameRegistration({ game }: GameRegistrationProps) {
                   onChange={(e) => handleChange('firstName', e.target.value)}
                   className={`w-full px-4 py-4 rounded-lg border-2 ${
                     errors.firstName ? 'border-red-500' : 'border-gray-700'
-                  } bg-backgroundGrey focus:border-purple-500 focus:outline-none text-textColor placeholder-gray-400 font-unbounded`}
+                  } bg-backgroundGrey focus:border-gold-accent focus:outline-none text-textColor placeholder-gray-400 font-unbounded`}
                 />
                 {errors.firstName && (
                   <p className="text-red-400 text-sm mt-1">{errors.firstName}</p>
@@ -201,7 +201,7 @@ export default function GameRegistration({ game }: GameRegistrationProps) {
                   onChange={(e) => handleChange('lastName', e.target.value)}
                   className={`w-full px-4 py-4 rounded-lg border-2 ${
                     errors.lastName ? 'border-red-500' : 'border-gray-700'
-                  } bg-backgroundGrey focus:border-purple-500 focus:outline-none text-textColor placeholder-gray-400 font-unbounded`}
+                  } bg-backgroundGrey focus:border-gold-accent focus:outline-none text-textColor placeholder-gray-400 font-unbounded`}
                 />
                 {errors.lastName && (
                   <p className="text-red-400 text-sm mt-1">{errors.lastName}</p>
@@ -221,7 +221,7 @@ export default function GameRegistration({ game }: GameRegistrationProps) {
                 onChange={(e) => handleChange('email', e.target.value)}
                 className={`w-full px-4 py-4 rounded-lg border-2 ${
                   errors.email ? 'border-red-500' : 'border-gray-700'
-                } bg-backgroundGrey focus:border-purple-500 focus:outline-none text-textColor placeholder-gray-400 font-unbounded`}
+                } bg-backgroundGrey focus:border-gold-accent focus:outline-none text-textColor placeholder-gray-400 font-unbounded`}
               />
               {errors.email && (
                 <p className="text-red-400 text-sm mt-1">{errors.email}</p>
@@ -277,7 +277,7 @@ export default function GameRegistration({ game }: GameRegistrationProps) {
               }
               type="submit"
               disabled={loading}
-              additionalClassName="w-full bg-purpleColor hover:bg-purpleColor/90"
+              additionalClassName="w-full bg-gold-accent hover:bg-gold-accent/90"
               center
             />
           </form>

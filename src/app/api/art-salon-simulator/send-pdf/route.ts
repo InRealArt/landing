@@ -43,7 +43,7 @@ function createArtSalonUserEmailTemplate(formData: any, results: any): string {
   
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #7c3aed; margin-bottom: 20px;">🎟️ Votre simulation personnalisée - Salon d'art</h2>
+      <h2 style="color: #b89c72; margin-bottom: 20px;">🎟️ Votre simulation personnalisée - Salon d'art</h2>
       
       <p>Bonjour ${personalInfo.firstName} ${personalInfo.lastName},</p>
       
@@ -56,8 +56,8 @@ function createArtSalonUserEmailTemplate(formData: any, results: any): string {
         <p><strong>Durée :</strong> ${salonDetails.days} jour(s)</p>
         <p><strong>Nombre de personnes :</strong> ${results.totalPersons}${salonDetails.professionalSupport ? ' (+1 accompagnement professionnel)' : ''}</p>
         
-        <div style="border-top: 2px solid #7c3aed; padding-top: 15px; margin-top: 15px;">
-          <p style="font-size: 18px; font-weight: bold; color: #7c3aed; margin: 0;">
+        <div style="border-top: 2px solid #b89c72; padding-top: 15px; margin-top: 15px;">
+          <p style="font-size: 18px; font-weight: bold; color: #b89c72; margin: 0;">
             <strong>TOTAL ESTIMÉ : ${formatPrice(breakdown.total)}</strong>
           </p>
         </div>
@@ -71,7 +71,7 @@ function createArtSalonUserEmailTemplate(formData: any, results: any): string {
       
       <p>Cette simulation est calculée sur la base des informations que vous avez fournies. Pour une demande personnalisée ou des questions spécifiques, n'hésitez pas à nous contacter.</p>
       
-      <div style="background-color: #7c3aed; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
+      <div style="background-color: #7a5f32; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
         <p style="margin: 0; font-weight: bold;">🎨 InRealArt</p>
         <p style="margin: 5px 0 0 0; font-size: 14px;">Votre partenaire pour l'art et les salons d'art</p>
         <p style="margin: 10px 0 0 0; font-size: 14px;">
@@ -88,7 +88,7 @@ function createArtSalonFallbackEmailTemplate(formData: any, results: any): strin
   
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #7c3aed; margin-bottom: 20px;">🎟️ Votre simulation personnalisée - Salon d'art</h2>
+      <h2 style="color: #b89c72; margin-bottom: 20px;">🎟️ Votre simulation personnalisée - Salon d'art</h2>
       
       <p>Bonjour ${personalInfo.firstName} ${personalInfo.lastName},</p>
       
@@ -111,8 +111,8 @@ function createArtSalonFallbackEmailTemplate(formData: any, results: any): strin
         <p><strong>Pass salon :</strong> ${formatPrice(breakdown.pass)}</p>
         ${breakdown.comfortSupplement > 0 ? `<p><strong>Supplément confort :</strong> ${formatPrice(breakdown.comfortSupplement)}</p>` : ''}
         
-        <div style="border-top: 2px solid #7c3aed; padding-top: 10px; margin-top: 15px;">
-          <p style="font-size: 18px; font-weight: bold; color: #7c3aed;">
+        <div style="border-top: 2px solid #b89c72; padding-top: 10px; margin-top: 15px;">
+          <p style="font-size: 18px; font-weight: bold; color: #b89c72;">
             <strong>TOTAL : ${formatPrice(breakdown.total)}</strong>
           </p>
         </div>
@@ -126,7 +126,7 @@ function createArtSalonFallbackEmailTemplate(formData: any, results: any): strin
       
       <p>Cette simulation est calculée sur la base des informations que vous avez fournies. Pour une demande personnalisée ou des questions spécifiques, n'hésitez pas à nous contacter.</p>
       
-      <div style="background-color: #7c3aed; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
+      <div style="background-color: #7a5f32; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
         <p style="margin: 0; font-weight: bold;">🎨 InRealArt</p>
         <p style="margin: 5px 0 0 0; font-size: 14px;">Votre partenaire pour l'art et les salons d'art</p>
         <p style="margin: 10px 0 0 0; font-size: 14px;">

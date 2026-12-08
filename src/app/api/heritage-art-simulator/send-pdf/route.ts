@@ -13,7 +13,7 @@ function createHeritageArtUserEmailTemplate(formData: any, results: HeritageArtR
   
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #7c3aed; margin-bottom: 20px;">🎨 Votre simulation personnalisée - Patrimoine & Art</h2>
+      <h2 style="color: #b89c72; margin-bottom: 20px;">🎨 Votre simulation personnalisée - Patrimoine & Art</h2>
       
       <p>Bonjour ${escapeHtml(personalInfo.firstName)} ${escapeHtml(personalInfo.lastName)},</p>
       
@@ -25,8 +25,8 @@ function createHeritageArtUserEmailTemplate(formData: any, results: HeritageArtR
         <p><strong>Objectif patrimonial :</strong> ${objectif}</p>
         <p><strong>Recommandation :</strong> ${recommendation.minArt}% à ${recommendation.maxArt}% d'allocation artistique</p>
         
-        <div style="border-top: 2px solid #7c3aed; padding-top: 15px; margin-top: 15px;">
-          <p style="font-size: 18px; font-weight: bold; color: #7c3aed; margin: 0;">
+        <div style="border-top: 2px solid #b89c72; padding-top: 15px; margin-top: 15px;">
+          <p style="font-size: 18px; font-weight: bold; color: #b89c72; margin: 0;">
             <strong>ALLOCATION RECOMMANDÉE : ${recommendation.artMoyenne}%</strong>
           </p>
         </div>
@@ -40,7 +40,7 @@ function createHeritageArtUserEmailTemplate(formData: any, results: HeritageArtR
       
       <p>Cette simulation est calculée sur la base des informations que vous avez fournies. Pour une demande personnalisée ou des questions spécifiques, n'hésitez pas à nous contacter.</p>
       
-      <div style="background-color: #7c3aed; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
+      <div style="background-color: #7a5f32; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
         <p style="margin: 0; font-weight: bold;">🎨 InRealArt</p>
         <p style="margin: 5px 0 0 0; font-size: 14px;">Votre partenaire pour l'art et le patrimoine</p>
         <p style="margin: 10px 0 0 0; font-size: 14px;">
@@ -57,7 +57,7 @@ function createHeritageArtFallbackEmailTemplate(formData: any, results: Heritage
   
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #7c3aed; margin-bottom: 20px;">🎨 Votre simulation personnalisée - Patrimoine & Art</h2>
+      <h2 style="color: #b89c72; margin-bottom: 20px;">🎨 Votre simulation personnalisée - Patrimoine & Art</h2>
       
       <p>Bonjour ${escapeHtml(personalInfo.firstName)} ${escapeHtml(personalInfo.lastName)},</p>
       
@@ -77,7 +77,7 @@ function createHeritageArtFallbackEmailTemplate(formData: any, results: Heritage
           <li style="margin-bottom: 8px;"><strong>Liquidités :</strong> ${repartitionAjustee.liquidites}%</li>
           <li style="margin-bottom: 8px;"><strong>Produits financiers :</strong> ${repartitionAjustee.financier}%</li>
           <li style="margin-bottom: 8px;"><strong>Biens tangibles :</strong> ${repartitionAjustee.tangibles}%</li>
-          <li style="margin-bottom: 8px; color: #7c3aed; font-weight: bold; border-top: 1px solid #ccc; padding-top: 8px;"><strong>Art recommandé :</strong> ${repartitionAjustee.art}%</li>
+          <li style="margin-bottom: 8px; color: #b89c72; font-weight: bold; border-top: 1px solid #ccc; padding-top: 8px;"><strong>Art recommandé :</strong> ${repartitionAjustee.art}%</li>
         </ul>
       </div>
       
@@ -89,7 +89,7 @@ function createHeritageArtFallbackEmailTemplate(formData: any, results: Heritage
       
       <p>Cette simulation est calculée sur la base des informations que vous avez fournies. Pour une demande personnalisée ou des questions spécifiques, n'hésitez pas à nous contacter.</p>
       
-      <div style="background-color: #7c3aed; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
+      <div style="background-color: #7a5f32; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
         <p style="margin: 0; font-weight: bold;">🎨 InRealArt</p>
         <p style="margin: 5px 0 0 0; font-size: 14px;">Votre partenaire pour l'art et le patrimoine</p>
         <p style="margin: 10px 0 0 0; font-size: 14px;">
@@ -158,14 +158,14 @@ async function generateHeritageArtPDF(results: HeritageArtResults, _formData: an
   const margin = 20
   const contentWidth = pageWidth - (margin * 2)
 
-  // Light purple background (#f8f8ff)
-  doc.setFillColor(248, 248, 255)
+  // Light warm background (#faf8f4)
+  doc.setFillColor(250, 248, 244)
   doc.rect(0, 0, pageWidth, pageHeight, 'F')
 
-  // Main title - purple color (#6052ff)
+  // Main title - gold color (#b89c72)
   doc.setFont(fontFamily, 'normal')
   doc.setFontSize(32)
-  doc.setTextColor(96, 82, 255)
+  doc.setTextColor(184, 156, 114)
   doc.text('Simulateur - Patrimoine & Art', pageWidth / 2, 20, { align: 'center' })
 
   yPosition = 45
@@ -239,14 +239,14 @@ async function generateHeritageArtPDF(results: HeritageArtResults, _formData: an
   addKeyValue(margin + 5, sectionY + 8, 'Produits financiers :', `${results.repartitionAjustee.financier}%`)
   addKeyValue(margin + 5, sectionY + 12, 'Biens tangibles :', `${results.repartitionAjustee.tangibles}%`)
 
-  // Highlight art allocation with purple line and text
-  doc.setDrawColor(124, 58, 237) // Purple line
+  // Highlight art allocation with gold line and text
+  doc.setDrawColor(184, 156, 114) // Gold line
   doc.setLineWidth(1)
   doc.line(margin + 5, sectionY + 18, margin + contentWidth - 5, sectionY + 18)
   
   doc.setFont(fontFamily, 'bold')
   doc.setFontSize(12)
-  doc.setTextColor(124, 58, 237) // Purple text for art
+  doc.setTextColor(184, 156, 114) // Gold text for art
   doc.text('ART RECOMMANDÉ :', margin + 5, sectionY + 24)
   doc.text(`${results.repartitionAjustee.art}%`, margin + contentWidth - 15, sectionY + 24, { align: 'right' })
 

@@ -60,7 +60,7 @@ export default function ArtistArtworkCarousel({ artistName, artworks }: ArtistAr
           className="swiper-button-prev-custom absolute left-4 top-1/2 -translate-y-1/2 z-20 w-14 h-14 bg-white/95 hover:bg-white rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 group backdrop-blur-sm"
           aria-label="Slide précédent"
         >
-          <svg className="w-7 h-7 text-gray-700 group-hover:text-purpleColor transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-7 h-7 text-gray-700 group-hover:text-gold-accent transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
@@ -69,7 +69,7 @@ export default function ArtistArtworkCarousel({ artistName, artworks }: ArtistAr
           className="swiper-button-next-custom absolute right-4 top-1/2 -translate-y-1/2 z-20 w-14 h-14 bg-white/95 hover:bg-white rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 group backdrop-blur-sm"
           aria-label="Slide suivant"
         >
-          <svg className="w-7 h-7 text-gray-700 group-hover:text-purpleColor transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-7 h-7 text-gray-700 group-hover:text-gold-accent transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
           </svg>
         </button>
@@ -120,7 +120,7 @@ export default function ArtistArtworkCarousel({ artistName, artworks }: ArtistAr
         .swiper-button-next-custom:hover {
           opacity: 1;
           transform: translateY(-50%) scale(1.1);
-          border-color: rgba(139, 92, 246, 0.3);
+          border-color: rgba(184, 156, 114, 0.3);
           box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
         }
         .swiper-button-prev-custom:active,
