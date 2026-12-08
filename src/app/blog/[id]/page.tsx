@@ -3,7 +3,8 @@ import { permanentRedirect } from 'next/navigation'
 import PostDetail from '@/components/blog/PostDetail'
 import PostDetailAnimations from '@/components/blog/PostDetailAnimations'
 import PostLanguageSwitchOverride from '@/components/blog/PostLanguageSwitchOverride'
-import { getPostBySlug, getTranslatedPostSlug } from '@/actions/seoPostActions'
+// Versions mémorisées par requête : métadonnées et page partagent les mêmes lectures
+import { getPostBySlug, getTranslatedPostSlug } from '@/lib/queries/seoPosts'
 
 export const revalidate = 300 // filet de sécurité : 5 min max (IRA-22), en plus de /api/revalidate
 

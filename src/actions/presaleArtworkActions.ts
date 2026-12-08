@@ -3,6 +3,7 @@
 import { prisma } from '@/lib/prisma'
 import { organizeTranslations } from '@/utils/translations'
 import { toSlug } from '@/utils/slug'
+import { resolveArtworkIdBySlug } from '@/lib/slugIndex'
 
 // Slug de la fiche /artists/[slug] : celui de LandingArtist publié (artistsPage), comme dans src/lib/slugIndex.ts.
 // Artist.slug (schéma public) est souvent vide ou différent (« horea-mme » pour « horea ») → lien redirigé vers /artists.
@@ -267,16 +268,13 @@ export async function getPresaleArtworkById(id: number): Promise<PresaleArtworkD
     }
 }
 
-export async function getPresaleArtworkBySlug(slug: string): Promise<PresaleArtworkData | null> {
-    try {
-        // Scan minimal : récupérer seulement id + name pour trouver la correspondance du slug
-        // Tri par id : en cas de doublon de nom, la même œuvre (la plus ancienne) répond toujours au slug
-        const names = await prisma.presaleArtwork.findMany({ select: { id: true, name: true }, orderBy: { id: 'asc' } })
-        const match = names.find(a => toSlug(a.name) === slug)
-        if (!match) return null
-
-        const artwork = await prisma.presaleArtwork.findFirst({
-            where: { id: match.id },
+/**
+ * Lit une œuvre et ses traductions en parallèle (l'id est connu, les deux requêtes sont indépendantes).
+ */
+async function getPresaleArtworkWithTranslations(id: number): Promise<PresaleArtworkData | null> {
+    const [artwork, allTranslations] = await Promise.all([
+        prisma.presaleArtwork.findUnique({
+            where: { id },
             select: {
                 id: true,
                 name: true,
@@ -291,31 +289,52 @@ export async function getPresaleArtworkBySlug(slug: string): Promise<PresaleArtw
                 isSold: true,
                 artist: { select: ARTIST_SELECT }
             }
-        })
-
-        if (!artwork) return null
-
-        let mockupUrls = artwork.mockupUrls
-        if (mockupUrls) {
-            try {
-                if (typeof mockupUrls === 'string') mockupUrls = JSON.parse(mockupUrls)
-            } catch {
-                mockupUrls = []
-            }
-        }
-
-        const allTranslations = await prisma.translation.findMany({
-            where: { entityType: 'PresaleArtwork', entityId: artwork.id },
+        }),
+        prisma.translation.findMany({
+            where: { entityType: 'PresaleArtwork', entityId: id },
             include: { language: true }
         })
-        const translationsByEntity = organizeTranslations(allTranslations)
-        const artworkKey = `PresaleArtwork-${artwork.id}`
-        const translations = {
-            name: translationsByEntity[artworkKey]?.name || {},
-            description: translationsByEntity[artworkKey]?.description || {}
+    ])
+
+    if (!artwork) return null
+
+    let mockupUrls = artwork.mockupUrls
+    if (mockupUrls) {
+        try {
+            if (typeof mockupUrls === 'string') mockupUrls = JSON.parse(mockupUrls)
+        } catch {
+            mockupUrls = []
+        }
+    }
+
+    const translationsByEntity = organizeTranslations(allTranslations)
+    const artworkKey = `PresaleArtwork-${artwork.id}`
+    const translations = {
+        name: translationsByEntity[artworkKey]?.name || {},
+        description: translationsByEntity[artworkKey]?.description || {}
+    }
+
+    return { ...artwork, artist: { name: artwork.artist.name ?? '', surname: artwork.artist.surname ?? '', slug: artistPageSlug(artwork.artist), pseudo: artwork.artist.pseudo ?? null }, mockupUrls, translations }
+}
+
+export async function getPresaleArtworkBySlug(slug: string): Promise<PresaleArtworkData | null> {
+    try {
+        // Chemin rapide : l'index des slugs (src/lib/slugIndex.ts, déjà chargé par le proxy) donne l'id,
+        // avec la même règle « la plus ancienne gagne » en cas de doublon de nom
+        const indexedId = await resolveArtworkIdBySlug(slug).catch(() => null) // index en échec → repli
+        if (indexedId !== null) {
+            const artwork = await getPresaleArtworkWithTranslations(indexedId)
+            // Garde-fou : l'index peut dater (œuvre renommée entre-temps) → on vérifie le slug
+            if (artwork && toSlug(artwork.name) === slug) return artwork
         }
 
-        return { ...artwork, artist: { name: artwork.artist.name ?? '', surname: artwork.artist.surname ?? '', slug: artistPageSlug(artwork.artist), pseudo: artwork.artist.pseudo ?? null }, mockupUrls, translations }
+        // Repli (index indisponible, slug absent ou périmé) : scan minimal id + name, comme avant.
+        // Tri par id : en cas de doublon de nom, la même œuvre (la plus ancienne) répond toujours au slug
+        const names = await prisma.presaleArtwork.findMany({ select: { id: true, name: true }, orderBy: { id: 'asc' } })
+        const match = names.find(a => toSlug(a.name) === slug)
+        if (!match) return null
+
+        return await getPresaleArtworkWithTranslations(match.id)
     } catch (error) {
         console.error(`Erreur lors de la récupération de l'artwork par slug "${slug}":`, error)
         return null

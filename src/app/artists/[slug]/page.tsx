@@ -1,8 +1,9 @@
 import { Metadata } from 'next'
 import { permanentRedirect } from 'next/navigation'
 import { generateDynamicMetadata } from '@/utils/metadata'
-import { getArtistBySlug } from '@/actions/artistActions'
-import { getKeyWorksByArtistId } from '@/actions/presaleArtworkActions'
+// Versions mémorisées par requête : métadonnées et page partagent les mêmes lectures
+import { getArtistBySlug } from '@/lib/queries/artists'
+import { getKeyWorksByArtistId } from '@/lib/queries/presaleArtworks'
 import { getArtistDisplayName } from '@/utils/artistDisplayName'
 import { getImageUrl } from '@/lib/cloufare/r2/url'
 

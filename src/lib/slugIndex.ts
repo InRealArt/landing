@@ -27,6 +27,8 @@ import { games, isGameOpen } from '@/data/games'
 interface SlugIndex {
   artworkSlugs: Set<string>
   artworkSlugById: Map<number, string>
+  /** slug → id de l'œuvre servie (la plus ancienne en cas de doublon de nom) */
+  artworkIdBySlug: Map<string, number>
   artistSlugs: Set<string>
   ugcSlugById: Map<number, string>
   categoryNames: Set<string>
@@ -60,16 +62,20 @@ async function load(): Promise<SlugIndex> {
 
   const artworkSlugs = new Set<string>()
   const artworkSlugById = new Map<number, string>()
+  const artworkIdBySlug = new Map<string, number>()
   for (const artwork of artworks) {
     const slug = toSlug(artwork.name)
     if (!slug) continue
     artworkSlugs.add(slug)
     artworkSlugById.set(artwork.id, slug)
+    // Parcours par id croissant : le premier id rencontré (la plus ancienne) garde le slug
+    if (!artworkIdBySlug.has(slug)) artworkIdBySlug.set(slug, artwork.id)
   }
 
   return {
     artworkSlugs,
     artworkSlugById,
+    artworkIdBySlug,
     artistSlugs: new Set(artists.map(a => a.slug)),
     ugcSlugById: new Map(ugcProfiles.map(p => [p.id, generateUgcSlug(p)])),
     categoryNames: new Set(categories.map(c => c.name.toLowerCase())),
@@ -133,6 +139,15 @@ export async function resolveArtworkParam(param: string): Promise<SlugResolution
     if (slug) return { kind: 'redirect', slug }
   }
   return { kind: 'unknown' }
+}
+
+/**
+ * Id de l'œuvre qui répond à ce slug (la plus ancienne en cas de doublon), lu dans l'index.
+ * `null` si le slug est absent de l'index ou si l'index est indisponible : l'appelant se replie alors sur la base.
+ */
+export async function resolveArtworkIdBySlug(slug: string): Promise<number | null> {
+  const id = await lookup(i => i.artworkIdBySlug.get(slug))
+  return id ?? null
 }
 
 export async function resolveArtistSlug(slug: string): Promise<SlugResolution> {

@@ -2,11 +2,8 @@ import { Metadata } from 'next'
 import { cache } from 'react'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { generateDynamicMetadata } from '@/utils/metadata'
-import {
-  getPresaleArtworkBySlug,
-  getPresaleArtworkById,
-  getKeyWorksByArtistId,
-} from '@/actions/presaleArtworkActions'
+import { getPresaleArtworkById } from '@/actions/presaleArtworkActions'
+import { getPresaleArtworkBySlug, getKeyWorksByArtistId } from '@/lib/queries/presaleArtworks'
 import { getArtistById } from '@/actions/artistActions'
 import ArtworkPageClient from './ArtworkPageClient'
 import { generateArtworkJsonLd, generateArtworkBreadcrumbJsonLd } from '@/utils/generateJsonLd'

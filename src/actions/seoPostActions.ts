@@ -158,7 +158,13 @@ export async function getSitemapPosts(): Promise<{ slug: string, updatedAt: Date
     }
 }
 
+// Cache de module : les ids des langues (fr, en) ne changent pas. Un code absent (null) n'est pas mis en cache.
+const languageIdByCode = new Map<string, number>()
+
 export async function getLanguageIdByCode(languageCode: string): Promise<number | null> {
+    const cached = languageIdByCode.get(languageCode)
+    if (cached !== undefined) return cached
+
     try {
         const language = await prisma.language.findUnique({
             where: {
@@ -166,7 +172,9 @@ export async function getLanguageIdByCode(languageCode: string): Promise<number 
             }
         })
 
-        return language?.id || null
+        const languageId = language?.id || null
+        if (languageId) languageIdByCode.set(languageCode, languageId)
+        return languageId
     } catch (error) {
         console.error('Erreur lors de la récupération de la langue:', error)
         return null
@@ -351,13 +359,15 @@ export async function getTranslatedPostSlug(
     targetLanguageCode: string
 ): Promise<string | null> {
     try {
-        const targetLanguageId = await getLanguageIdByCode(targetLanguageCode)
+        // Langue cible et post courant sont indépendants : lus en parallèle
+        const [targetLanguageId, currentPost] = await Promise.all([
+            getLanguageIdByCode(targetLanguageCode),
+            prisma.seoPost.findUnique({
+                where: { id: postId },
+                select: { id: true, originalPostId: true, languageId: true, slug: true }
+            })
+        ])
         if (!targetLanguageId) return null
-
-        const currentPost = await prisma.seoPost.findUnique({
-            where: { id: postId },
-            select: { id: true, originalPostId: true, languageId: true, slug: true }
-        })
         if (!currentPost) return null
 
         // Déjà dans la langue cible : aucune redirection nécessaire
