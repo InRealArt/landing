@@ -162,7 +162,7 @@ async function checkSlugPage(request: NextRequest, pathname: string): Promise<Ne
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Pass through Server Actions (POST requests with Next-Action header)
+  // Filet de sécurité : le matcher exclut déjà les Server Actions (en-tête next-action)
   if (request.method === 'POST' && request.headers.has('next-action')) {
     return nextWithPathname(request)
   }
@@ -185,7 +185,7 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
-  // Pass through Next.js internals, API routes, and static files
+  // Filet de sécurité (le matcher exclut déjà ces chemins) : internes Next.js, routes API, fichiers statiques
   // (sous /blog/, un point n'indique pas un fichier : Google connaît /blog/www.inrealart.com)
   if (
     pathname.startsWith('/_next') ||
@@ -226,14 +226,25 @@ export async function proxy(request: NextRequest) {
   return redirectToParentOrNotFound(request)
 }
 
+// Le proxy est facturé à chaque invocation (Vercel) : il ne tourne que sur les pages.
+// Exclus : fichiers Next (_next/static, _next/image), routes API, /images, fichiers de métadonnées
+// (favicon.ico, sitemap.xml, robots.txt, icon.svg, opengraph-image) et tout fichier public avec extension
+// (fonts, icons, files, llms.txt…), sauf sous /blog/ où un point n'indique pas un fichier
+// (Google connaît /blog/www.inrealart.com) : d'où la deuxième entrée.
+// Server Actions exclues (en-tête next-action) : le proxy les laissait déjà passer sans rien décider.
+// Les requêtes RSC et les prefetch restent couvertes : une navigation côté client vers un slug renommé
+// ou inconnu doit recevoir le même 308/404 que la page HTML.
+// /audit et /audit/:path* sont listés à part : le shell isolé (x-audit-page) ne doit jamais être sauté.
+// Les valeurs doivent rester des constantes (analysées au build).
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization)
-     * - favicon.ico, sitemap.xml, robots.txt
-     */
-    '/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)',
+    {
+      source:
+        '/((?!_next/static|_next/image|api/|images/|favicon\\.ico|sitemap\\.xml|robots\\.txt|icon\\.svg|opengraph-image|blog/|.*\\.[^/]+$).*)',
+      missing: [{ type: 'header', key: 'next-action' }],
+    },
+    { source: '/blog/:path*', missing: [{ type: 'header', key: 'next-action' }] },
+    { source: '/audit', missing: [{ type: 'header', key: 'next-action' }] },
+    { source: '/audit/:path*', missing: [{ type: 'header', key: 'next-action' }] },
   ],
 }

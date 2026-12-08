@@ -37,7 +37,8 @@ interface SlugIndex {
   loadedAt: number
 }
 
-const TTL_MS = 60_000
+/** 10 min : les contenus tout juste publiés sont couverts par MISS_REFRESH_MS */
+const TTL_MS = 10 * 60_000
 /** Un slug absent de l'index déclenche un rechargement s'il date de plus de 10 s (œuvre tout juste publiée) */
 const MISS_REFRESH_MS = 10_000
 const LOAD_TIMEOUT_MS = 2_000

@@ -72,9 +72,9 @@ Gain attendu : le plus fort et le moins risqué. Le tarif de 0,18 $/GB-h et le `
 - Modifier : `src/proxy.ts:229-238` (config) et `:190-197`
 - Modifier : `src/lib/slugIndex.ts:38`
 
-- [ ] **Étape 1 :** remplacer `config.matcher` par la forme objet. Exclure `_next/static`, `_next/image`, `api/`, `images/`, `favicon.ico`, `sitemap.xml`, `robots.txt`, `opengraph-image` et tout dernier segment avec extension, **sauf sous `/blog/`**. Ajouter `missing: [{ type: 'header', key: 'next-action' }]`. Garder `/audit/:path*` couvert.
-- [ ] **Étape 2 :** dans `slugIndex.ts`, passer `TTL_MS` à `10 * 60_000`. Garder `MISS_REFRESH_MS` à 10 s, ce qui couvre les contenus tout juste publiés.
-- [ ] **Étape 3 :** `npm run build`, puis `npm start`, et vérifier :
+- [x] ✅ **Étape 1 :** remplacer `config.matcher` par la forme objet. Exclure `_next/static`, `_next/image`, `api/`, `images/`, `favicon.ico`, `sitemap.xml`, `robots.txt`, `opengraph-image` et tout dernier segment avec extension, **sauf sous `/blog/`**. Ajouter `missing: [{ type: 'header', key: 'next-action' }]`. Garder `/audit/:path*` couvert.
+- [x] ✅ **Étape 2 :** dans `slugIndex.ts`, passer `TTL_MS` à `10 * 60_000`. Garder `MISS_REFRESH_MS` à 10 s, ce qui couvre les contenus tout juste publiés.
+- [x] **Étape 3 :** `npm run build`, puis `npm start`, et vérifier : ✅ (08/12 : statuts identiques à la prod sur 19 URL ; plus de passage par le proxy sur images, llms.txt, icon.svg, opengraph-image, /api ; Chrome : navigation client et server actions en 200)
   - `/artists/slug-inexistant` → 308 vers `/artists` ;
   - `/blog/www.inrealart.com` → toujours traité par le proxy ;
   - `/terms-nft` → 410 ;
