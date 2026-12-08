@@ -19,7 +19,9 @@ export default function FeaturedPost({ postByLang }: Props) {
     return new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-US', {
       year: 'numeric',
       month: 'long',
-      day: 'numeric'
+      day: 'numeric',
+      // Fuseau fixe : le serveur (UTC) et le navigateur doivent produire la même date, sinon erreur d'hydratation React #418
+      timeZone: 'Europe/Paris',
     }).format(new Date(date))
   }, [language])
 

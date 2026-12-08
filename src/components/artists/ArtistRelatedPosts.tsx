@@ -241,6 +241,7 @@ export default function ArtistRelatedPosts({ displayName, postsByLang }: Props) 
                     {new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-US', {
                       month: 'short',
                       year: 'numeric',
+                      timeZone: 'Europe/Paris', // même date côté serveur (UTC) et navigateur
                     }).format(new Date(post.createdAt))}
                     {post.estimatedReadTime && (
                       <> &middot; {post.estimatedReadTime}&nbsp;min</>
