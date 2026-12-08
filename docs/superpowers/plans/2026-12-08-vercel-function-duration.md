@@ -96,12 +96,12 @@ Bug actuel : `x-pathname` est posé sur la réponse, donc `headers().get('x-path
 - Produit : `selectStickyFooter(footers: StickyFooterData[], pageKey: string | undefined, now: Date): StickyFooterData | null`. Règles : on ignore ceux dont `endValidityDate` est passée ; le footer global (`activeOnAllPages`) à l'id le plus grand est prioritaire ; à défaut, le footer spécifique contenant `pageKey` à l'id le plus grand.
 - Produit : `getActiveStickyFooters(): Promise<StickyFooterData[]>`, qui renvoie tous les footers non expirés à la date du rendu, mis en cache avec `unstable_cache` et le tag `'sticky-footer'` (revalidate 300).
 
-- [ ] **Étape 1 :** créer `src/utils/stickyFooter.ts` avec les deux fonctions pures.
-- [ ] **Étape 2 :** ajouter `getActiveStickyFooters` dans `stickyFooterActions.ts` (une seule requête `findMany`).
-- [ ] **Étape 3 :** `StickyFooterManager` (serveur) n'importe plus `next/headers`. Il appelle `getActiveStickyFooters()` et passe la liste à un client `StickyFooter` qui fait `selectStickyFooter(footers, getPageKeyFromPathname(usePathname()), new Date())`. Les clés `localStorage` de fermeture ne changent pas.
-- [ ] **Étape 4 :** `ALL_DATA_TAGS = ['team', 'sticky-footer']`.
-- [ ] **Étape 5 :** vérifier `rtk proxy grep -rn "next/headers" src/components/common`. Résultat attendu : rien.
-- [ ] **Étape 6 :** en dev, avec un footer spécifique `team` en base (le créer en back-office ou en prendre un existant), vérifier qu'il apparaît sur `/team`, pas sur `/contact`, et qu'il disparaît si sa date de validité est dépassée.
+- [x] ✅ **Étape 1 :** créer `src/utils/stickyFooter.ts` avec les deux fonctions pures.
+- [x] ✅ **Étape 2 :** ajouter `getActiveStickyFooters` dans `stickyFooterActions.ts` (une seule requête `findMany`).
+- [x] ✅ **Étape 3 :** `StickyFooterManager` (serveur) n'importe plus `next/headers`. Il appelle `getActiveStickyFooters()` et passe la liste à un client `StickyFooter` qui fait `selectStickyFooter(footers, getPageKeyFromPathname(usePathname()), new Date())`. Les clés `localStorage` de fermeture ne changent pas.
+- [x] ✅ **Étape 4 :** `ALL_DATA_TAGS = ['team', 'sticky-footer']`.
+- [x] ✅ **Étape 5 :** vérifier `rtk proxy grep -rn "next/headers" src/components/common`. Résultat attendu : rien.
+- [x] **Étape 6 :** en dev, avec un footer spécifique `team` en base (le créer en back-office ou en prendre un existant), vérifier qu'il apparaît sur `/team`, pas sur `/contact`, et qu'il disparaît si sa date de validité est dépassée. ✅ (08/12 : seul le footer global 31 est actif en base → affiché sur /, /team, /contact, article, fiche artiste et en navigation client ; fermeture mémorisée après rechargement ; mobile 375 OK ; règles « page spécifique » et expiration vérifiées par un test de selectStickyFooter, faute de footer spécifique en base)
 - [ ] **Étape 7 :** `tsc`, lint, build. Commit `fix(sticky-footer): sélection côté client, plus de headers() dans le layout` (sur demande).
 
 ### Tâche 4 : server actions appelées au montage → props serveur

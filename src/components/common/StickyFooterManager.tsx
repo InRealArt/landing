@@ -1,67 +1,17 @@
-import { headers } from 'next/headers'
 import StickyFooter from './StickyFooter'
-import { getActiveStickyFooter } from '@/actions/stickyFooterActions'
+import { getActiveStickyFooters } from '@/actions/stickyFooterActions'
 
 /**
- * Convertit le pathname en clé LandingPage pour la correspondance avec la base de données.
- *
- * Les pages dynamiques (/blog/[id], /artists/[id], etc.) retournent undefined :
- * seuls les sticky footers avec activeOnAllPages=true leur seront affichés.
- */
-function getCurrentPageFromPathname(pathname: string): string | undefined {
-  const pathMapping: Record<string, string> = {
-    '/': 'root',
-    '/artists': 'artists',
-    '/marketplace': 'marketplace',
-    '/usecase': 'usecase',
-    '/usecase/leasing': 'usecaseLeasing',
-    '/usecase/companies': 'usecaseCompanies',
-    '/roadmap': 'roadmap',
-    '/presale': 'presale',
-    '/team': 'team',
-    '/loa-simulator': 'loa_simulator',
-    '/heritage-art-simulator': 'heritage_art_simulator',
-    '/art-salon-simulator/artbasel-paris': 'art_salon_simulator_artbasel_paris',
-    '/art-salon-simulator/artgeneve': 'art_salon_simulator_artgeneve',
-    '/joinInRealArt': 'joinInRealArt',
-    '/joinInRealArt/artists': 'joinInRealArt_artists',
-    '/joinInRealArt/galleries': 'joinInRealArt_galleries',
-    '/faq': 'faq',
-    '/faq/translated': 'faq_translated',
-    '/glossary': 'glossary',
-    '/contact': 'contact',
-    '/terms': 'terms',
-    '/legal': 'legal',
-  }
-
-  return pathMapping[pathname]
-}
-
-/**
- * Server Component — lit le pathname depuis le header x-pathname injecté par le middleware,
- * récupère le sticky footer actif via Prisma (Server Action), et passe les données
- * en props au Client Component StickyFooter.
+ * Server Component — récupère (en cache, tag 'sticky-footer') tous les sticky footers non expirés
+ * et les passe au Client Component StickyFooter, qui choisit celui de la page courante
+ * via usePathname(). Plus de lecture de headers() : le pathname n'est connu que côté client.
  *
  * Aucun appel réseau côté client. Aucun useEffect de fetch.
- * StickyFooter gère uniquement l'affichage et le localStorage (fermeture).
  */
 export default async function StickyFooterManager() {
-  const headersList = await headers()
-  const pathname = headersList.get('x-pathname') ?? '/'
-  const currentPage = getCurrentPageFromPathname(pathname)
+  const footers = await getActiveStickyFooters()
 
-  const data = await getActiveStickyFooter(currentPage)
+  if (!footers.length) return null
 
-  if (!data) return null
-  if (!data.title && !data.text) return null
-
-  return (
-    <StickyFooter
-      id={data.id}
-      title={data.title}
-      text={data.text}
-      textButton={data.textButton}
-      buttonUrl={data.buttonUrl}
-    />
-  )
+  return <StickyFooter footers={footers} />
 }

@@ -1,5 +1,6 @@
 'use server'
 
+import { unstable_cache } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 
 export interface StickyFooterData {
@@ -15,47 +16,43 @@ export interface StickyFooterData {
 }
 
 /**
- * Récupère le sticky footer actif pour une page donnée
- * @param currentPage - La page actuelle (optionnel)
- * @returns Les données du sticky footer ou null si aucun n'est actif
+ * Requête mise en cache (tag 'sticky-footer', 5 min) : tous les footers non expirés à la date
+ * de remplissage du cache, dates sérialisées en ISO. La sélection par page se fait côté client
+ * (selectStickyFooter dans src/utils/stickyFooter.ts).
  */
-export async function getActiveStickyFooter(currentPage?: string): Promise<StickyFooterData | null> {
-    try {
-        const now = new Date()
-
-        const validityFilter = {
-            OR: [
-                { endValidityDate: null },
-                { endValidityDate: { gte: now } }
-            ]
-        }
-
-        // Chercher d'abord un footer actif sur toutes les pages
-        const globalFooter = await prisma.stickyFooter.findFirst({
-            where: { ...validityFilter, activeOnAllPages: true },
+const getCachedActiveStickyFooters = unstable_cache(
+    async (): Promise<StickyFooterData[]> => {
+        const footers = await prisma.stickyFooter.findMany({
+            where: {
+                OR: [
+                    { endValidityDate: null },
+                    { endValidityDate: { gte: new Date() } }
+                ]
+            },
             orderBy: { id: 'desc' }
         })
+        return footers.map(f => ({
+            ...f,
+            endValidityDate: f.endValidityDate?.toISOString() ?? null,
+        }))
+    },
+    ['active-sticky-footers'],
+    { tags: ['sticky-footer'], revalidate: 300 }
+)
 
-        const match = globalFooter ?? (currentPage
-            ? await prisma.stickyFooter.findFirst({
-                where: {
-                    ...validityFilter,
-                    activeOnSpecificPages: true,
-                    specificPages: { has: currentPage }
-                },
-                orderBy: { id: 'desc' }
-            })
-            : null)
-
-        if (!match) return null
-
-        return {
-            ...match,
-            endValidityDate: match.endValidityDate?.toISOString() ?? null,
-        }
+/**
+ * Récupère tous les sticky footers non expirés à la date du rendu
+ * (le cache peut dater de 5 min : on refiltre ici sur la date courante)
+ * @returns Liste des sticky footers candidats, la plus récente en premier
+ */
+export async function getActiveStickyFooters(): Promise<StickyFooterData[]> {
+    try {
+        const now = Date.now()
+        const footers = await getCachedActiveStickyFooters()
+        return footers.filter(f => !f.endValidityDate || new Date(f.endValidityDate).getTime() >= now)
     } catch (error) {
-        console.error('Erreur lors de la récupération du sticky footer:', error)
-        return null
+        console.error('Erreur lors de la récupération des sticky footers actifs:', error)
+        return []
     }
 }
 

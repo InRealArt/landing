@@ -3,8 +3,11 @@
 import { useState, useEffect } from 'react'
 import { X, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import type { StickyFooterData } from '@/actions/stickyFooterActions'
+import { getPageKeyFromPathname, selectStickyFooter } from '@/utils/stickyFooter'
 
-interface StickyFooterProps {
+interface StickyFooterBannerProps {
   id: number
   title: string | null
   text: string | null
@@ -13,14 +16,38 @@ interface StickyFooterProps {
   onClose?: () => void
 }
 
-export default function StickyFooter({
+/**
+ * Choisit le sticky footer de la page courante (clé de page + date courante côté client)
+ * parmi ceux fournis par StickyFooterManager.
+ * Pas d'écart d'hydratation : la bannière ne s'affiche qu'après un délai, dans un effet.
+ */
+export default function StickyFooter({ footers }: { footers: StickyFooterData[] }) {
+  const pathname = usePathname()
+  const footer = selectStickyFooter(footers, getPageKeyFromPathname(pathname), new Date())
+
+  if (!footer || (!footer.title && !footer.text)) return null
+
+  // key : changement de footer à la navigation → nouvel état (délai, fermeture)
+  return (
+    <StickyFooterBanner
+      key={footer.id}
+      id={footer.id}
+      title={footer.title}
+      text={footer.text}
+      textButton={footer.textButton}
+      buttonUrl={footer.buttonUrl}
+    />
+  )
+}
+
+function StickyFooterBanner({
   id,
   title,
   text,
   textButton,
   buttonUrl,
   onClose
-}: StickyFooterProps) {
+}: StickyFooterBannerProps) {
   const [isVisible, setIsVisible] = useState(false)
   const [isClosing, setIsClosing] = useState(false)
 

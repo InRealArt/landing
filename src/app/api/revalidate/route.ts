@@ -4,8 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
 // Contrat d'appel pour le back-office : docs/CACHE_REVALIDATION.md
-// Tags des unstable_cache du site (src/app/services/page.tsx) : purgés aussi par `all`
-const ALL_DATA_TAGS = ['team']
+// Tags des unstable_cache du site (src/app/services/page.tsx, src/actions/stickyFooterActions.ts) : purgés aussi par `all`
+const ALL_DATA_TAGS = ['team', 'sticky-footer']
 const pathSchema = z.string().startsWith('/').max(300)
 const bodySchema = z.object({
   secret: z.string(),
