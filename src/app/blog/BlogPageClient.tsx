@@ -6,40 +6,32 @@ import FeaturedPost from '@/components/blog/FeaturedPost';
 import OthersPosts from '@/components/blog/OthersPosts';
 import BlogAnimations from '@/components/blog/BlogAnimations';
 import type { SeoPost } from '@/types/seoPost'
+import type { BlogCategory } from '@/components/blog/BlogCategories'
+import type { PostsPage } from '@/components/blog/OthersPosts'
 
-interface Category {
-  id: number
-  name: string
-  color: string | null
-  url: string | null
-}
+type ByLang<T> = Record<'fr' | 'en', T>
 
+// Données des deux langues d'interface, chargées par la page serveur
 interface Props {
-  initialFeaturedPost: SeoPost | null
-  initialCategories: Category[]
-  initialPosts: SeoPost[]
+  featuredPostByLang: ByLang<SeoPost | null>
+  categoriesByLang: ByLang<BlogCategory[]>
+  initialPostsByLang: ByLang<PostsPage>
   initialPage: number
-  totalPages: number
 }
 
 export default function BlogPageClient({
-  initialFeaturedPost,
-  initialCategories,
-  initialPosts,
+  featuredPostByLang,
+  categoriesByLang,
+  initialPostsByLang,
   initialPage,
-  totalPages,
 }: Props) {
   return (
     <main className="min-h-screen bg-[var(--canvas-bg)] text-[var(--ink-black)] pt-headerSize">
       <BlogAnimations />
       <Hero />
-      <BlogCategories initialCategories={initialCategories} />
-      <FeaturedPost initialPost={initialFeaturedPost} />
-      <OthersPosts
-        initialPosts={initialPosts}
-        initialPage={initialPage}
-        totalPages={totalPages}
-      />
+      <BlogCategories categoriesByLang={categoriesByLang} />
+      <FeaturedPost postByLang={featuredPostByLang} />
+      <OthersPosts initialPostsByLang={initialPostsByLang} initialPage={initialPage} />
     </main>
   );
 }

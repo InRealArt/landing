@@ -69,12 +69,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // ---------------------------------------------------------------------------
 // Page — Server Component.
 //
-// Fetches data for the DEFAULT language (French) server-side so that:
-//   1. The first paint is fully rendered HTML — no loading skeleton for crawlers.
-//   2. The client component receives `initialPosts` / `initialCategory` as props
-//      and can display them immediately without any client-side fetch on mount.
-//   3. When the user switches language the client component re-fetches for the
-//      new language, but the French fallback is always present from SSR.
+// Fetches data for both interface languages server-side so that:
+//   1. The first paint is fully rendered HTML (French) — no loading skeleton for crawlers.
+//   2. The client component only picks the content of the current language:
+//      no server action on mount nor on language switch.
 //
 // `notFound()` is called when the slug does not match any category, which
 // renders the nearest not-found.tsx boundary instead of a broken inline UI.
@@ -82,28 +80,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params
 
-  // French is the default language and is always pre-rendered on the server.
-  const DEFAULT_LANGUAGE_CODE = 'fr'
-
-  const languageId = await getLanguageIdByCode(DEFAULT_LANGUAGE_CODE)
-  if (!languageId) {
+  // Les deux langues d'interface sont chargées ici (la langue choisie n'est connue que
+  // côté client) : le composant client n'appelle plus de server action.
+  const [frId, enId] = await Promise.all([getLanguageIdByCode('fr'), getLanguageIdByCode('en')])
+  if (!frId) {
     // The language table is missing the 'fr' row — this is a data integrity
     // issue; fall through to the not-found boundary rather than a crash.
     notFound()
   }
 
-  const result = await getPostsByCategorySlug(slug, languageId)
+  const [resultFr, resultEn] = await Promise.all([
+    getPostsByCategorySlug(slug, frId),
+    enId ? getPostsByCategorySlug(slug, enId) : Promise.resolve(null),
+  ])
 
-  if (!result.category) {
+  if (!resultFr.category) {
     // Slug does not match any row in seoCategory.url — render the 404 page.
     notFound()
   }
 
+  const contentFr = { posts: resultFr.posts as SeoPost[], category: resultFr.category }
+  // Comme avant : sans catégorie résolue en anglais, on garde le contenu français
+  const contentEn = resultEn?.category
+    ? { posts: resultEn.posts as SeoPost[], category: resultEn.category }
+    : contentFr
+
   return (
-    <BlogCategoryPageClient
-      categorySlug={slug}
-      initialPosts={result.posts as SeoPost[]}
-      initialCategory={result.category}
-    />
+    <BlogCategoryPageClient contentByLang={{ fr: contentFr, en: contentEn }} />
   )
 }

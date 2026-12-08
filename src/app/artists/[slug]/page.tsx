@@ -4,6 +4,7 @@ import { generateDynamicMetadata } from '@/utils/metadata'
 // Versions mémorisées par requête : métadonnées et page partagent les mêmes lectures
 import { getArtistBySlug } from '@/lib/queries/artists'
 import { getKeyWorksByArtistId } from '@/lib/queries/presaleArtworks'
+import { getLanguageIdByCode, getPostsMentioningArtist } from '@/actions/seoPostActions'
 import { getArtistDisplayName } from '@/utils/artistDisplayName'
 import { getImageUrl } from '@/lib/cloufare/r2/url'
 
@@ -74,7 +75,17 @@ export default async function ArtistPage({ params }: Props) {
     permanentRedirect('/artists')
   }
 
-  const artworks = await getKeyWorksByArtistId(artist.artistId)
+  // Articles qui citent l'artiste, dans les deux langues d'interface (la langue choisie n'est
+  // connue que côté client) : lus en parallèle des œuvres, au lieu de server actions au montage
+  const loadRelatedPosts = async (languageCode: 'fr' | 'en') => {
+    const languageId = await getLanguageIdByCode(languageCode)
+    return languageId ? getPostsMentioningArtist(artist.name, artist.surname, languageId, 4) : []
+  }
+  const [artworks, relatedPostsFr, relatedPostsEn] = await Promise.all([
+    getKeyWorksByArtistId(artist.artistId),
+    loadRelatedPosts('fr'),
+    loadRelatedPosts('en'),
+  ])
 
   const artistName = getArtistDisplayName(artist)
   const personJsonLd = generateArtistPersonJsonLd(artist)
@@ -105,6 +116,7 @@ export default async function ArtistPage({ params }: Props) {
         initialArtworks={artworks}
         interviewUrl={artist.interviewUrl}
         artitudeUrl={artist.artitudeUrl}
+        relatedPostsByLang={{ fr: relatedPostsFr, en: relatedPostsEn }}
       />
     </>
   )

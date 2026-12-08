@@ -8,22 +8,23 @@ interface BlogCategoryPreviewProps {
   titleKey: string
 }
 
-// French is the default language and is always pre-rendered on the server.
-// BlogCategoryPreviewClient re-fetches client-side when the user switches language.
+// Les deux langues d'interface sont chargées côté serveur : BlogCategoryPreviewClient
+// choisit selon la langue courante, sans server action au montage ni au changement de langue.
 export default async function BlogCategoryPreview({
   categorySlug,
   titleKey,
 }: BlogCategoryPreviewProps) {
-  const langId = await getLanguageIdByCode('fr')
-  const initialPosts = langId
-    ? (await getPostsByCategorySlug(categorySlug, langId, 3)).posts
-    : []
+  const [frId, enId] = await Promise.all([getLanguageIdByCode('fr'), getLanguageIdByCode('en')])
+  const [postsFr, postsEn] = await Promise.all([
+    frId ? getPostsByCategorySlug(categorySlug, frId, 3).then(r => r.posts) : Promise.resolve([]),
+    enId ? getPostsByCategorySlug(categorySlug, enId, 3).then(r => r.posts) : Promise.resolve([]),
+  ])
 
   return (
     <BlogCategoryPreviewClient
-      categorySlug={categorySlug}
       titleKey={titleKey}
-      initialPosts={initialPosts}
+      // Comme avant : sans article traduit dans la catégorie, on garde le contenu français
+      postsByLang={{ fr: postsFr, en: postsEn.length > 0 ? postsEn : postsFr }}
     />
   )
 }

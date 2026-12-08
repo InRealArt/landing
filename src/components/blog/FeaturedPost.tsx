@@ -1,44 +1,19 @@
 'use client'
 
-import { useEffect, useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import FirebaseImage from '@/components/common/FirebaseImage'
 import Link from 'next/link'
 import { useTranslation } from '@/hooks/useTranslation'
-import { getFeaturedPost, getLanguageIdByCode } from '@/actions/seoPostActions'
 import type { SeoPost } from '@/types/seoPost'
 
 interface Props {
-  initialPost: SeoPost | null
+  /** Article épinglé dans les deux langues d'interface, chargé par la page serveur */
+  postByLang: Record<'fr' | 'en', SeoPost | null>
 }
 
-export default function FeaturedPost({ initialPost }: Props) {
+export default function FeaturedPost({ postByLang }: Props) {
   const { language, t } = useTranslation()
-  const [post, setPost] = useState<SeoPost | null>(initialPost)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [loadedLang, setLoadedLang] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!language || language === loadedLang) return
-
-    setIsLoading(true)
-    setError(null)
-
-    getLanguageIdByCode(language)
-      .then(langId => {
-        if (!langId) throw new Error(`Langue non trouvée: ${language}`)
-        return getFeaturedPost(langId)
-      })
-      .then(p => {
-        setPost(p)
-        setLoadedLang(language)
-      })
-      .catch(err => {
-        console.error('Erreur lors de la récupération du post épinglé:', err)
-        setError(err instanceof Error ? err.message : 'Erreur')
-      })
-      .finally(() => setIsLoading(false))
-  }, [language, loadedLang])
+  const post = postByLang[language]
 
   const formatDate = useCallback((date: Date) => {
     return new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-US', {
@@ -52,36 +27,6 @@ export default function FeaturedPost({ initialPost }: Props) {
     if (!minutes) return t('blog.readTime.unknown')
     return `${minutes} ${t('blog.readTime.minutes')}`
   }, [t])
-
-  if (isLoading) {
-    return (
-      <section className="px-10 py-20 max-w-screen-2xl mx-auto border-b border-[var(--border-light)]">
-        <span className="section-number mb-12 block">{t('blog.featuredPost')}</span>
-        <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-0">
-          <div className="h-[520px] bg-[var(--soft-gray)] animate-pulse" />
-          <div className="p-10 bg-[var(--soft-gray)] border border-l-0 border-[var(--border-light)]">
-            <div className="h-3 bg-[var(--border-light)] animate-pulse mb-6 w-32" />
-            <div className="h-10 bg-[var(--border-light)] animate-pulse mb-4" />
-            <div className="h-10 bg-[var(--border-light)] animate-pulse mb-6 w-3/4" />
-            <div className="h-20 bg-[var(--border-light)] animate-pulse mb-6" />
-            <div className="flex gap-2 mb-6">
-              <div className="h-6 w-16 bg-[var(--border-light)] animate-pulse" />
-              <div className="h-6 w-20 bg-[var(--border-light)] animate-pulse" />
-            </div>
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  if (error) {
-    return (
-      <section className="px-10 py-20 max-w-screen-2xl mx-auto border-b border-[var(--border-light)]">
-        <span className="section-number mb-12 block">{t('blog.featuredPost')}</span>
-        <div className="border border-red-200 p-8 text-red-700 text-sm">{error}</div>
-      </section>
-    )
-  }
 
   if (!post) {
     return (

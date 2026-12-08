@@ -1,91 +1,50 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Button from '@/components/common/Button'
 import { BlogBreadcrumb } from '@/components/common/Breadcrumb'
 import { useTranslation } from '@/hooks/useTranslation'
-import { getPostBySlug, getLanguageIdByCode, getRelatedPosts, findTranslatedPost, incrementPostViews } from '@/actions/seoPostActions'
 import type { SeoPost } from '@/types/seoPost'
+import type { ArtistData } from '@/actions/artistActions'
 import FirebaseImage from '@/components/common/FirebaseImage'
 import PostRelatedArtists from '@/components/blog/PostRelatedArtists'
 import { transformPostHtml } from '@/utils/htmlTransformers'
 import './style.css'
 
-interface PostDetailProps {
-  slug: string
-  initialPost: SeoPost
+/** Contenu affiché pour une langue d'interface, entièrement chargé par la page serveur */
+export interface PostDetailContent {
+  post: SeoPost
+  relatedPosts: SeoPost[]
+  relatedArtists: ArtistData[]
 }
 
-export default function PostDetail({ slug, initialPost }: PostDetailProps) {
+interface PostDetailProps {
+  /** Id de l'article rendu côté serveur : c'est lui qui compte la vue (comme avant) */
+  viewedPostId: number
+  /**
+   * Contenu par langue d'interface (store Zustand, connue seulement après hydratation) :
+   * la page serveur charge les deux langues, le changement de langue ne déclenche plus d'appel.
+   */
+  contentByLang: Record<'fr' | 'en', PostDetailContent>
+}
+
+export default function PostDetail({ viewedPostId, contentByLang }: PostDetailProps) {
   const { language, t } = useTranslation()
-  const [post, setPost] = useState<SeoPost>(initialPost)
-  const [relatedPosts, setRelatedPosts] = useState<SeoPost[]>([])
-  const [isLoadingLang, setIsLoadingLang] = useState(false)
-  const [translatedPost, setTranslatedPost] = useState<SeoPost | null>(null)
-  const [isSearchingTranslation, setIsSearchingTranslation] = useState(false)
-  const [loadedLang, setLoadedLang] = useState<string | null>(null)
-  const viewsIncrementedRef = useRef<number | null>(null)
+  const viewCountedRef = useRef<number | null>(null)
 
-  // Increment views once on mount
+  // Compteur de vues (consulté dans le back-office) : une vue par affichage de l'article.
+  // Le ref évite le double envoi du StrictMode en dev (effet joué deux fois, refs conservés).
   useEffect(() => {
-    if (viewsIncrementedRef.current !== initialPost.id) {
-      viewsIncrementedRef.current = initialPost.id
-      incrementPostViews(initialPost.id).catch(() => {})
+    if (viewCountedRef.current === viewedPostId) return
+    viewCountedRef.current = viewedPostId
+
+    const body = JSON.stringify({ postId: viewedPostId })
+    // sendBeacon : pas de server action, requête non bloquante qui survit à la navigation
+    if (!navigator.sendBeacon?.('/api/post-view', body)) {
+      fetch('/api/post-view', { method: 'POST', body, keepalive: true }).catch(() => {})
     }
-  }, [initialPost.id])
-
-  // Load related posts when post is available
-  useEffect(() => {
-    if (!language || !post) return
-
-    getLanguageIdByCode(language)
-      .then(langId => {
-        if (langId) return getRelatedPosts(post.category.id, post.id, langId)
-        return []
-      })
-      .then(setRelatedPosts)
-      .catch(() => {})
-  }, [post, language])
-
-  // Reload post on language change
-  useEffect(() => {
-    if (!language || language === loadedLang) return
-
-    setIsLoadingLang(true)
-    setTranslatedPost(null)
-
-    getPostBySlug(slug, language)
-      .then(found => {
-        if (found) {
-          setPost(found)
-          setLoadedLang(language)
-          setIsLoadingLang(false)
-          return
-        }
-
-        // Post not found in this language — search for translation
-        setIsSearchingTranslation(true)
-        setIsLoadingLang(false)
-
-        const otherLangs = ['fr', 'en'].filter(l => l !== language)
-        return Promise.all(otherLangs.map(l => getPostBySlug(slug, l))).then(async results => {
-          const foundInOtherLang = results.find(r => r !== null)
-          if (foundInOtherLang) {
-            const translated = await findTranslatedPost(foundInOtherLang, language)
-            if (translated) {
-              setTranslatedPost(translated)
-            }
-          }
-          setIsSearchingTranslation(false)
-          setLoadedLang(language)
-        })
-      })
-      .catch(() => {
-        setIsLoadingLang(false)
-        setIsSearchingTranslation(false)
-      })
-  }, [language, loadedLang, slug])
+  }, [viewedPostId])
 
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-US', {
@@ -95,63 +54,7 @@ export default function PostDetail({ slug, initialPost }: PostDetailProps) {
     }).format(new Date(date))
   }
 
-  if (isLoadingLang) {
-    return (
-      <div className="px-10 py-32 max-w-screen-2xl mx-auto">
-        <div className="flex flex-col items-center justify-center min-h-[50vh] gap-8">
-          <span className="block w-px h-16 bg-[var(--border-light)] animate-pulse" />
-          <p className="text-sm uppercase tracking-[0.3em] text-[var(--gray-text)]">{t('common.loading')}</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!post && !isSearchingTranslation && !translatedPost) {
-    return (
-      <div className="px-10 py-32 max-w-screen-2xl mx-auto">
-        <div className="flex flex-col items-center justify-center min-h-[50vh] gap-6 border border-[var(--border-light)] p-16">
-          <p className="serif italic text-3xl text-[var(--ink-black)]">{t('blog.postNotFound')}</p>
-          <Link href="/blog" className="text-sm uppercase tracking-[0.3em] text-[var(--gray-text)] border-b border-[var(--border-light)] hover:border-[var(--ink-black)] hover:text-[var(--ink-black)] transition-colors pb-1">
-            {t('blog.backToBlog')}
-          </Link>
-        </div>
-      </div>
-    )
-  }
-
-  if (isSearchingTranslation) {
-    return (
-      <div className="px-10 py-32 max-w-screen-2xl mx-auto">
-        <div className="flex flex-col items-center justify-center min-h-[50vh] gap-8">
-          <span className="block w-px h-16 bg-[var(--border-light)] animate-pulse" />
-          <p className="text-sm uppercase tracking-[0.3em] text-[var(--gray-text)]">{t('blog.searchingTranslation')}</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (translatedPost && !post) {
-    return (
-      <div className="px-10 py-32 max-w-screen-2xl mx-auto">
-        <div className="flex flex-col items-center justify-center min-h-[50vh] gap-6 border border-[var(--border-light)] p-16 text-center">
-          <p className="serif italic text-3xl text-[var(--ink-black)] mb-2">{t('blog.postNotFoundInLanguage')}</p>
-          <p className="text-sm text-[var(--gray-text)] leading-loose max-w-md">
-            {t('blog.postAvailableInOtherLanguage')}
-          </p>
-          <Button
-            text={t('blog.viewInCorrectLanguage')}
-            additionalClassName="bg-purpleColor mt-4"
-            link={`/blog/${translatedPost.slug}`}
-          />
-          <Link href="/blog" className="text-xs uppercase tracking-[0.3em] text-[var(--gray-text)] border-b border-[var(--border-light)] hover:border-[var(--ink-black)] hover:text-[var(--ink-black)] transition-colors pb-1">
-            {t('blog.backToBlog')}
-          </Link>
-        </div>
-      </div>
-    )
-  }
-
-  const displayPost = post
+  const { post: displayPost, relatedPosts, relatedArtists } = contentByLang[language]
   const htmlContent = transformPostHtml(displayPost.generatedArticleHtml || displayPost.content)
 
   return (
@@ -213,12 +116,7 @@ export default function PostDetail({ slug, initialPost }: PostDetailProps) {
             />
           </div>
 
-          <PostRelatedArtists
-            postTitle={displayPost.title}
-            postMetaKeywords={displayPost.metaKeywords}
-            postListTags={displayPost.listTags}
-            postMetaDescription={displayPost.metaDescription}
-          />
+          <PostRelatedArtists artists={relatedArtists} />
         </div>
 
         {relatedPosts.length > 0 && (

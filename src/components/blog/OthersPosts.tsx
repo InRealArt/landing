@@ -7,60 +7,50 @@ import { SeoPost } from '@/types/seoPost'
 import { getPublishedPostsPaginated, getLanguageIdByCode } from '@/actions/seoPostActions'
 import PostsGrid from './PostsGrid'
 
-interface Props {
-  initialPosts: SeoPost[]
-  initialPage: number
+/** Une page d'articles et le nombre total de pages */
+export interface PostsPage {
+  posts: SeoPost[]
   totalPages: number
 }
 
-export default function OthersPosts({ initialPosts, initialPage, totalPages }: Props) {
+interface Props {
+  /** Page demandée dans l'URL, chargée côté serveur dans les deux langues d'interface */
+  initialPostsByLang: Record<'fr' | 'en', PostsPage>
+  initialPage: number
+}
+
+interface FetchedPage {
+  key: string
+  data?: PostsPage
+  error?: boolean
+}
+
+export default function OthersPosts({ initialPostsByLang, initialPage }: Props) {
   const { language, t } = useTranslation()
   const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 
-  const [posts, setPosts] = useState<SeoPost[]>(initialPosts)
-  const [currentTotalPages, setCurrentTotalPages] = useState(totalPages)
-  const [isLoading, setIsLoading] = useState(false)
-  const [fetchError, setFetchError] = useState<string | null>(null)
+  // La page initiale (dans les deux langues) vient du serveur : aucun appel au montage.
+  // Seule la pagination (action de l'utilisateur) passe encore par une server action.
+  const isInitialPage = page === initialPage
+  const requestKey = `${language}:${page}`
+  const [fetched, setFetched] = useState<FetchedPage | null>(null)
 
-  // Sync URL page param with initial SSR page on first mount.
-  // If the user lands on /blog?page=3, `page` from nuqs already equals 3.
-  // We only need to ensure the state matches; no extra fetch needed for
-  // the FR + initialPage case since SSR data covers it.
   useEffect(() => {
-    const isInitialFrenchData = language === 'fr' && page === initialPage
-
-    if (isInitialFrenchData) {
-      // Restore SSR data if the user navigates back to this exact state.
-      setPosts(initialPosts)
-      setCurrentTotalPages(totalPages)
-      setFetchError(null)
-      return
-    }
+    if (isInitialPage) return
 
     let cancelled = false
 
     const fetchPage = async () => {
-      setIsLoading(true)
-      setFetchError(null)
-
       try {
         const langId = await getLanguageIdByCode(language)
         if (!langId) throw new Error(`Langue inconnue : ${language}`)
 
         const result = await getPublishedPostsPaginated(langId, page, 6, true)
-
-        if (cancelled) return
-
-        setPosts(result.posts)
-        setCurrentTotalPages(result.totalPages)
+        if (!cancelled) {
+          setFetched({ key: requestKey, data: { posts: result.posts, totalPages: result.totalPages } })
+        }
       } catch {
-        if (!cancelled) {
-          setFetchError(t('blog.noPosts'))
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false)
-        }
+        if (!cancelled) setFetched({ key: requestKey, error: true })
       }
     }
 
@@ -69,8 +59,15 @@ export default function OthersPosts({ initialPosts, initialPage, totalPages }: P
     return () => {
       cancelled = true
     }
-  }, [page, language]) // eslint-disable-line react-hooks/exhaustive-deps
-  // initialPosts / initialPage / totalPages are stable SSR props — intentionally omitted.
+  }, [isInitialPage, language, page, requestKey])
+
+  const fetchedCurrent = fetched?.key === requestKey ? fetched : null
+  const isLoading = !isInitialPage && !fetchedCurrent
+  const fetchError = !isInitialPage && fetchedCurrent?.error ? t('blog.noPosts') : null
+  // Pendant un chargement ou après une erreur, on garde la dernière page affichée
+  const shown: PostsPage = isInitialPage
+    ? initialPostsByLang[language]
+    : fetchedCurrent?.data ?? fetched?.data ?? initialPostsByLang[language]
 
   return (
     <section className="max-w-screen-2xl mx-auto px-10 py-16">
@@ -80,8 +77,8 @@ export default function OthersPosts({ initialPosts, initialPage, totalPages }: P
       </div>
 
       <PostsGrid
-        posts={posts}
-        totalPages={currentTotalPages}
+        posts={shown.posts}
+        totalPages={shown.totalPages}
         isLoading={isLoading}
         fetchError={fetchError}
         showPagination={true}

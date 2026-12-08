@@ -1,11 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import FirebaseImage from '@/components/common/FirebaseImage'
 import { useTranslation } from '@/hooks/useTranslation'
 import { SeoPost } from '@/types/seoPost'
-import { getPostsByCategorySlug, getLanguageIdByCode } from '@/actions/seoPostActions'
 import { generateCollectionJsonLd, generateBreadcrumbJsonLd } from '@/utils/metadata'
 
 // ---------------------------------------------------------------------------
@@ -19,11 +17,14 @@ interface CategoryData {
   url: string | null
 }
 
+interface CategoryContent {
+  posts: SeoPost[]
+  category: CategoryData
+}
+
 interface Props {
-  categorySlug: string
-  /** Server-rendered initial data for the default language (French). */
-  initialPosts: SeoPost[]
-  initialCategory: CategoryData
+  /** Articles et catégorie traduite dans les deux langues d'interface, chargés côté serveur */
+  contentByLang: Record<'fr' | 'en', CategoryContent>
 }
 
 const BASE_URL =
@@ -33,77 +34,13 @@ const BASE_URL =
 // Component
 //
 // Rendering strategy:
-//   - First paint uses `initialPosts` / `initialCategory` provided by the
-//     Server Component parent — no loading state, no layout shift.
-//   - When the user switches language, a client-side re-fetch updates the
-//     posts and the translated category name.
-//   - `isRefetching` tracks the language-switch re-fetch without hiding the
-//     existing content (posts stay visible while the new language loads).
+//   - The server provides the content of both languages (French first paint).
+//   - Switching language only picks the other version: no client-side fetch.
 // ---------------------------------------------------------------------------
 
-export default function BlogCategoryPageClient({
-  categorySlug,
-  initialPosts,
-  initialCategory,
-}: Props) {
+export default function BlogCategoryPageClient({ contentByLang }: Props) {
   const { language, t } = useTranslation()
-
-  const [posts, setPosts] = useState<SeoPost[]>(initialPosts)
-  const [category, setCategory] = useState<CategoryData>(initialCategory)
-  const [isRefetching, setIsRefetching] = useState(false)
-  const [fetchError, setFetchError] = useState<string | null>(null)
-
-  // Re-fetch only when the language changes.
-  // The initial French data was already provided by the server, so we skip
-  // the first mount when the language is 'fr' (no wasted round-trip).
-  useEffect(() => {
-    if (language === 'fr') {
-      // Restore initial server data if the user switches back to French.
-      setPosts(initialPosts)
-      setCategory(initialCategory)
-      setFetchError(null)
-      return
-    }
-
-    let cancelled = false
-
-    const refetchForLanguage = async () => {
-      setIsRefetching(true)
-      setFetchError(null)
-
-      try {
-        const languageId = await getLanguageIdByCode(language)
-        if (!languageId) {
-          throw new Error(`Langue inconnue : ${language}`)
-        }
-
-        const result = await getPostsByCategorySlug(categorySlug, languageId)
-
-        if (cancelled) return
-
-        if (result.category) {
-          setPosts(result.posts as SeoPost[])
-          setCategory(result.category)
-        }
-        // If the category has no translated posts for this language we keep
-        // the French content rather than showing an empty page.
-      } catch {
-        if (!cancelled) {
-          setFetchError('Erreur lors du chargement des articles')
-        }
-      } finally {
-        if (!cancelled) {
-          setIsRefetching(false)
-        }
-      }
-    }
-
-    refetchForLanguage()
-
-    return () => {
-      cancelled = true
-    }
-  }, [language, categorySlug, initialPosts, initialCategory])
+  const { posts, category } = contentByLang[language]
 
   // JSON-LD is derived entirely from our own typed data — no user HTML involved.
   const collectionLd = generateCollectionJsonLd(
@@ -147,17 +84,8 @@ export default function BlogCategoryPageClient({
             )}
           </div>
 
-          {/* Inline error — displayed alongside existing content, not instead */}
-          {fetchError && (
-            <p className="text-sm text-red-500 mb-6">{fetchError}</p>
-          )}
-
-          {/* Post grid — dimmed while a language re-fetch is in progress */}
-          <div
-            className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 transition-opacity duration-200 ${
-              isRefetching ? 'opacity-50' : 'opacity-100'
-            }`}
-          >
+          {/* Post grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {posts.length === 0 ? (
               <p className="col-span-full text-grayText bg-[var(--canvas-bg)] p-8">
                 {t('blog.noPosts')}

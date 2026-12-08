@@ -1,10 +1,13 @@
 import { Metadata } from 'next'
 import { permanentRedirect } from 'next/navigation'
-import PostDetail from '@/components/blog/PostDetail'
+import PostDetail, { type PostDetailContent } from '@/components/blog/PostDetail'
 import PostDetailAnimations from '@/components/blog/PostDetailAnimations'
 import PostLanguageSwitchOverride from '@/components/blog/PostLanguageSwitchOverride'
 // Versions mémorisées par requête : métadonnées et page partagent les mêmes lectures
 import { getPostBySlug, getTranslatedPostSlug } from '@/lib/queries/seoPosts'
+import { getLanguageIdByCode, getRelatedPosts } from '@/actions/seoPostActions'
+import { getArtistsMentionedInPost } from '@/actions/artistActions'
+import type { SeoPost } from '@/types/seoPost'
 
 export const revalidate = 300 // filet de sécurité : 5 min max (IRA-22), en plus de /api/revalidate
 
@@ -102,14 +105,45 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+// Articles similaires d'un post dans une langue d'interface (liste vide en cas d'erreur, comme avant)
+async function loadRelatedPosts(post: SeoPost, languageCode: 'fr' | 'en'): Promise<SeoPost[]> {
+  const languageId = await getLanguageIdByCode(languageCode)
+  if (!languageId) return []
+  return getRelatedPosts(post.category.id, post.id, languageId).catch(() => [])
+}
+
+const loadRelatedArtists = (post: SeoPost) =>
+  getArtistsMentionedInPost(post.title, post.metaKeywords, post.listTags, post.metaDescription).catch(() => [])
+
 export default async function BlogPostPage({ params }: Props) {
   const { id: slug } = await params
 
-  // Fetch the post server-side (French first, then English fallback) for SSR/SEO
-  const initialPost = await getPostBySlug(slug, 'fr') ?? await getPostBySlug(slug, 'en')
+  // Le même slug peut exister dans les deux langues (unique par langue) : les deux lectures
+  // partent en parallèle (mémorisées avec generateMetadata). Le FR reste prioritaire pour le SSR/SEO.
+  const [postFr, postEn] = await Promise.all([getPostBySlug(slug, 'fr'), getPostBySlug(slug, 'en')])
+  const initialPost = postFr ?? postEn
 
   if (!initialPost) {
     permanentRedirect('/blog')
+  }
+
+  // Article affiché selon la langue d'interface (connue côté client seulement) : la version de ce
+  // slug dans cette langue si elle existe, sinon l'article rendu côté serveur (comportement d'avant).
+  const displayFr = postFr ?? initialPost
+  const displayEn = postEn ?? initialPost
+
+  // Contenus liés chargés ici en une fois, au lieu de server actions appelées au montage
+  const [relatedFr, relatedEn, artistsFr, artistsEn] = await Promise.all([
+    loadRelatedPosts(displayFr, 'fr'),
+    loadRelatedPosts(displayEn, 'en'),
+    loadRelatedArtists(displayFr),
+    // Même article dans les deux langues (cas courant) : une seule recherche d'artistes
+    displayEn === displayFr ? null : loadRelatedArtists(displayEn),
+  ])
+
+  const contentByLang: Record<'fr' | 'en', PostDetailContent> = {
+    fr: { post: displayFr, relatedPosts: relatedFr, relatedArtists: artistsFr },
+    en: { post: displayEn, relatedPosts: relatedEn, relatedArtists: artistsEn ?? artistsFr },
   }
 
   return (
@@ -118,7 +152,7 @@ export default async function BlogPostPage({ params }: Props) {
       {/* Surcharge du bouton de langue : redirige vers le slug de l'article
           jumeau traduit. Actif uniquement sur cette page. */}
       <PostLanguageSwitchOverride postId={initialPost.id} slug={slug} />
-      <PostDetail slug={slug} initialPost={initialPost} />
+      <PostDetail viewedPostId={initialPost.id} contentByLang={contentByLang} />
     </main>
   )
-} 
+}

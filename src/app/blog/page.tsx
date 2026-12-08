@@ -28,16 +28,18 @@ export default async function BlogPage({
   const rawPage = parseInt(resolvedSearchParams.page ?? '1', 10)
   const initialPage = isNaN(rawPage) || rawPage < 1 ? 1 : rawPage
 
-  const [langId, initialCategories] = await Promise.all([
-    getLanguageIdByCode('fr'),
-    getCategoriesWithTranslations('fr'),
-  ])
+  // Les deux langues d'interface sont chargées ici (la langue choisie n'est connue que côté client) :
+  // plus aucune server action au montage, le changement de langue est instantané.
+  const [frId, enId] = await Promise.all([getLanguageIdByCode('fr'), getLanguageIdByCode('en')])
+  const emptyPage = { posts: [], total: 0, totalPages: 0 }
 
-  const [initialFeaturedPost, paginatedResult] = await Promise.all([
-    langId ? getFeaturedPost(langId) : Promise.resolve(null),
-    langId
-      ? getPublishedPostsPaginated(langId, initialPage, 6, true)
-      : Promise.resolve({ posts: [], total: 0, totalPages: 0 }),
+  const [categoriesFr, categoriesEn, featuredFr, featuredEn, paginatedFr, paginatedEn] = await Promise.all([
+    getCategoriesWithTranslations('fr'),
+    getCategoriesWithTranslations('en'),
+    frId ? getFeaturedPost(frId) : Promise.resolve(null),
+    enId ? getFeaturedPost(enId) : Promise.resolve(null),
+    frId ? getPublishedPostsPaginated(frId, initialPage, 6, true) : Promise.resolve(emptyPage),
+    enId ? getPublishedPostsPaginated(enId, initialPage, 6, true) : Promise.resolve(emptyPage),
   ])
 
   const jsonLd = generateBlogJsonLd()
@@ -50,11 +52,13 @@ export default async function BlogPage({
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
       <BlogPageClient
-        initialFeaturedPost={initialFeaturedPost}
-        initialCategories={initialCategories}
-        initialPosts={paginatedResult.posts}
+        featuredPostByLang={{ fr: featuredFr, en: featuredEn }}
+        categoriesByLang={{ fr: categoriesFr, en: categoriesEn }}
+        initialPostsByLang={{
+          fr: { posts: paginatedFr.posts, totalPages: paginatedFr.totalPages },
+          en: { posts: paginatedEn.posts, totalPages: paginatedEn.totalPages },
+        }}
         initialPage={initialPage}
-        totalPages={paginatedResult.totalPages}
       />
       <BlogFAQ />
       <NewsletterInline />

@@ -12,6 +12,7 @@ import { useTranslation } from '@/hooks/useTranslation'
 import { Lang } from '@/types/types'
 import { ArtistData } from '@/actions/artistActions'
 import { PresaleArtworkData } from '@/actions/presaleArtworkActions'
+import type { SeoPost } from '@/types/seoPost'
 import { transformPresaleArtworkToArtwork } from '@/utils/transformers'
 import { getArtistDisplayName } from '@/utils/artistDisplayName'
 
@@ -21,9 +22,11 @@ export interface ArtistPageClientProps {
   initialArtworks: PresaleArtworkData[]
   interviewUrl?: string | null
   artitudeUrl?: string | null
+  /** Articles qui citent l'artiste (deux langues d'interface), chargés par la page serveur */
+  relatedPostsByLang: Record<'fr' | 'en', SeoPost[]>
 }
 
-export default function ArtistPageClient({ slug: _slug, initialArtist, initialArtworks, interviewUrl, artitudeUrl }: ArtistPageClientProps) {
+export default function ArtistPageClient({ slug: _slug, initialArtist, initialArtworks, interviewUrl, artitudeUrl, relatedPostsByLang }: ArtistPageClientProps) {
   const { language, t } = useTranslation()
 
   // Transform initialArtist to the format expected by components (StoreArtistData-like)
@@ -109,7 +112,7 @@ export default function ArtistPageClient({ slug: _slug, initialArtist, initialAr
         {/* Section biographie de l'artiste */}
         <ArtistBiography artist={artist} />
 
-        <ArtistRelatedPosts artistName={initialArtist.name} artistSurname={initialArtist.surname} displayName={artist.name} />
+        <ArtistRelatedPosts displayName={artist.name} postsByLang={relatedPostsByLang} />
       </>
   )
 }

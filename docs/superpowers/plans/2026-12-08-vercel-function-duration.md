@@ -112,9 +112,9 @@ Bug actuel : `x-pathname` est posé sur la réponse, donc `headers().get('x-path
 - Modifier : les pages serveur parentes de ces composants (`src/app/blog/**`, `src/app/artists/[slug]/page.tsx`)
 - Créer : `src/app/api/post-view/route.ts`
 
-- [ ] **Étape 1 :** pour chaque composant listé, déplacer l'appel du `useEffect` vers la page serveur parente (en `Promise.all` avec ses autres lectures) et passer le résultat en props. Supprimer le `useEffect` et l'état de chargement devenus inutiles.
-- [ ] **Étape 2 :** `incrementPostViews` : remplacer la server action par `navigator.sendBeacon('/api/post-view', JSON.stringify({ postId }))`. La route `POST` valide `{ postId: number }` avec Zod et fait un `update … increment`. Pas de reCAPTCHA : c'est un compteur sans enjeu. Si le compteur n'est affiché nulle part, demander à l'utilisateur s'il faut le supprimer.
-- [ ] **Étape 3 :** en dev, onglet Réseau sur un article et sur une fiche artiste : **aucun POST de server action** au chargement, sauf `/api/post-view`. Contenus liés identiques.
+- [x] ✅ **Étape 1 :** pour chaque composant listé, déplacer l'appel du `useEffect` vers la page serveur parente (en `Promise.all` avec ses autres lectures) et passer le résultat en props. Supprimer le `useEffect` et l'état de chargement devenus inutiles.
+- [x] ✅ **Étape 2 :** `incrementPostViews` : remplacer la server action par `navigator.sendBeacon('/api/post-view', JSON.stringify({ postId }))`. La route `POST` valide `{ postId: number }` avec Zod et fait un `update … increment`. Pas de reCAPTCHA : c'est un compteur sans enjeu. Si le compteur n'est affiché nulle part, demander à l'utilisateur s'il faut le supprimer.
+- [x] **Étape 3 :** en dev, onglet Réseau sur un article et sur une fiche artiste : **aucun POST de server action** au chargement, sauf `/api/post-view`. Contenus liés identiques. ✅ (08/12 : 0 POST de server action au chargement sur article, fiche artiste, /blog, /blog/category/interviews, /media, en FR et EN ; 1 seul beacon post-view (intercepté, pas d'écriture) ; /api/post-view répond 400 sur corps invalide ; contenus liés affichés)
 - [ ] **Étape 4 :** `tsc`, lint, build. Commit `perf(blog,artists): charger les contenus liés côté serveur` (sur demande).
 
 ### Tâche 5 : point de mesure (sans code)

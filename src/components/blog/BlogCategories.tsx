@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { getCategoriesWithTranslations } from '@/actions/seoPostActions'
 import { useTranslation } from '@/hooks/useTranslation'
 
-interface Category {
+export interface BlogCategory {
   id: number
   name: string
   color: string | null
@@ -13,27 +12,16 @@ interface Category {
 }
 
 interface Props {
-  initialCategories: Category[]
+  /** Catégories traduites dans les deux langues d'interface, chargées par la page serveur */
+  categoriesByLang: Record<'fr' | 'en', BlogCategory[]>
 }
 
-export default function BlogCategories({ initialCategories }: Props) {
+export default function BlogCategories({ categoriesByLang }: Props) {
   const { t, language } = useTranslation()
-  const [categories, setCategories] = useState<Category[]>(initialCategories)
-  const [loadedLang, setLoadedLang] = useState<string | null>(null)
+  const categories = categoriesByLang[language]
   const [showLeftFade, setShowLeftFade] = useState(false)
   const [showRightFade, setShowRightFade] = useState(true)
   const scrollRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!language || language === loadedLang) return
-
-    getCategoriesWithTranslations(language)
-      .then(data => {
-        setCategories(data)
-        setLoadedLang(language)
-      })
-      .catch(err => console.error('Erreur lors du chargement des catégories:', err))
-  }, [language, loadedLang])
 
   const handleScroll = () => {
     const el = scrollRef.current

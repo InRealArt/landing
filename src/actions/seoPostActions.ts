@@ -3,6 +3,11 @@
 import { prisma } from '@/lib/prisma'
 import { SeoPost } from '@/types/seoPost'
 
+// Champs lourds inutiles aux cartes d'articles (HTML complet, JSON-LD) : exclus des listes,
+// qui sont sérialisées dans le HTML de la page en FR et en EN. Seul getPostBySlug les charge.
+const CARD_OMIT = { content: true, generatedHtml: true, generatedArticleHtml: true, jsonLd: true } as const
+const EMPTY_HEAVY_FIELDS = { content: '', generatedArticleHtml: null, jsonLd: null }
+
 export async function getFeaturedPost(languageId: number): Promise<SeoPost | null> {
     try {
         console.log('languageId', languageId)
@@ -12,6 +17,7 @@ export async function getFeaturedPost(languageId: number): Promise<SeoPost | nul
                 pinned: true,
                 languageId: languageId
             },
+            omit: CARD_OMIT,
             include: {
                 category: {
                     select: {
@@ -26,7 +32,7 @@ export async function getFeaturedPost(languageId: number): Promise<SeoPost | nul
             }
         })
 
-        return post as SeoPost | null
+        return post ? ({ ...post, ...EMPTY_HEAVY_FIELDS } as SeoPost) : null
     } catch (error) {
         console.error('Erreur lors de la récupération du post épinglé:', error)
         return null
@@ -213,21 +219,7 @@ export async function getPostBySlug(slug: string, languageCode: string): Promise
     }
 }
 
-export async function incrementPostViews(postId: number): Promise<void> {
-    try {
-        await prisma.seoPost.update({
-            where: { id: postId },
-            data: {
-                viewsCount: {
-                    increment: 1
-                }
-            }
-        })
-    } catch (error) {
-        console.error('Erreur lors de l\'incrémentation des vues:', error)
-        throw error
-    }
-}
+// Compteur de vues : déplacé dans la route POST /api/post-view (appelée par sendBeacon)
 
 export async function getRelatedPosts(
     categoryId: number,
@@ -245,6 +237,7 @@ export async function getRelatedPosts(
                     not: currentPostId // Exclure le post actuel
                 }
             },
+            omit: CARD_OMIT,
             include: {
                 category: true
             },
@@ -263,7 +256,7 @@ export async function getRelatedPosts(
             mainImageAlt: post.mainImageAlt,
             metaDescription: post.metaDescription,
             metaKeywords: post.metaKeywords,
-            content: post.content,
+            content: '',
             slug: post.slug,
             excerpt: post.excerpt,
             author: post.author,
@@ -274,8 +267,8 @@ export async function getRelatedPosts(
             updatedAt: post.updatedAt,
             pinned: post.pinned,
             listTags: post.listTags,
-            generatedArticleHtml: post.generatedArticleHtml,
-            jsonLd: post.jsonLd,
+            generatedArticleHtml: null,
+            jsonLd: null,
             category: {
                 id: post.category.id,
                 name: post.category.name,
@@ -316,34 +309,6 @@ function buildTranslationWhere(
             { id: post.originalPostId }, // L'original
             { originalPostId: post.originalPostId } // Une autre traduction
         ]
-    }
-}
-
-export async function findTranslatedPost(currentPost: SeoPost, targetLanguageCode: string): Promise<SeoPost | null> {
-    try {
-        // Récupérer l'ID de la langue cible
-        const targetLanguageId = await getLanguageIdByCode(targetLanguageCode)
-        if (!targetLanguageId) {
-            throw new Error(`Langue non trouvée: ${targetLanguageCode}`)
-        }
-
-        const translatedPost = await prisma.seoPost.findFirst({
-            where: buildTranslationWhere(currentPost, targetLanguageId),
-            include: {
-                category: {
-                    select: {
-                        id: true,
-                        name: true,
-                        color: true
-                    }
-                }
-            }
-        })
-
-        return translatedPost as SeoPost | null
-    } catch (error) {
-        console.error('Erreur lors de la recherche du post traduit:', error)
-        return null
     }
 }
 
@@ -543,6 +508,7 @@ export async function getPostsByCategorySlug(
         const [posts, total] = await Promise.all([
             prisma.seoPost.findMany({
                 where: whereClause,
+                omit: CARD_OMIT,
                 include: {
                     category: {
                         select: {
@@ -566,6 +532,7 @@ export async function getPostsByCategorySlug(
 
         const postsWithTranslatedCategory = posts.map(post => ({
             ...post,
+            ...EMPTY_HEAVY_FIELDS,
             category: {
                 ...post.category,
                 name: translatedNameById.get(post.categoryId) ?? post.category.name
@@ -639,6 +606,7 @@ export async function getPostsByCategory(
         const [posts, total] = await Promise.all([
             prisma.seoPost.findMany({
                 where: whereClause,
+                omit: CARD_OMIT,
                 include: {
                     category: {
                         select: {
@@ -661,6 +629,7 @@ export async function getPostsByCategory(
 
         const postsWithTranslatedCategory = posts.map(post => ({
             ...post,
+            ...EMPTY_HEAVY_FIELDS,
             category: {
                 ...post.category,
                 name: translatedCategoryName
@@ -729,6 +698,7 @@ export async function getPostsMentioningArtist(
                     { metaDescription: { contains: fullName, mode: 'insensitive' } },
                 ],
             },
+            omit: CARD_OMIT,
             include: {
                 category: {
                     select: { id: true, name: true, color: true },
@@ -747,7 +717,7 @@ export async function getPostsMentioningArtist(
             mainImageAlt: post.mainImageAlt,
             metaDescription: post.metaDescription,
             metaKeywords: post.metaKeywords,
-            content: post.content,
+            content: '',
             slug: post.slug,
             excerpt: post.excerpt,
             author: post.author,
@@ -758,8 +728,8 @@ export async function getPostsMentioningArtist(
             updatedAt: post.updatedAt,
             pinned: post.pinned,
             listTags: post.listTags,
-            generatedArticleHtml: post.generatedArticleHtml,
-            jsonLd: post.jsonLd,
+            generatedArticleHtml: null,
+            jsonLd: null,
             category: {
                 id: post.category.id,
                 name: post.category.name,
