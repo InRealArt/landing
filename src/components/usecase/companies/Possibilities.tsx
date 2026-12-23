@@ -63,7 +63,7 @@ export default function Possibilities() {
         {/* Section header */}
         <div data-anim="poss-title" className="border-b border-[var(--border-light)] pb-12 mb-16">
           <span className="section-number">{t('companies.possibilities.sectionLabel')}</span>
-          <h2 className="text-6xl md:text-8xl serif leading-tight">
+          <h2 className="text-4xl sm:text-6xl md:text-8xl serif leading-tight">
             {t('companies.possibilities.title')}<span className="italic text-[var(--gold-accent)]">{t('companies.possibilities.titleHighlight')}</span>
           </h2>
         </div>

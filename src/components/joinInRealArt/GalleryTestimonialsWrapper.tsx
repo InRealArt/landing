@@ -1,5 +1,6 @@
 import { getTestimonialGalleries } from '@/actions/artistActions'
 import ArtistTestimonials from './ArtistTestimonials'
+import { getImageUrl } from '@/lib/cloufare/r2/url'
 
 export default async function GalleryTestimonialsWrapper() {
   const galleries = await getTestimonialGalleries()
@@ -10,13 +11,13 @@ export default async function GalleryTestimonialsWrapper() {
   const testimonials = [
     {
       textKey: 'joinInRealArt.galleries.testimonials.gallery1.text',
-      urlImageArtiste: leadouzeImage || '/images/team-member.webp',
+      urlImageArtiste: getImageUrl(leadouzeImage) || '/images/team-member.webp',
       name: 'Galerie Leadouze',
       role: 'Galerie Leadouze, Paris',
     },
     {
       textKey: 'joinInRealArt.galleries.testimonials.gallery2.text',
-      urlImageArtiste: arthemaImage || '/images/catherine_meulemans.webp',
+      urlImageArtiste: getImageUrl(arthemaImage) || '/images/catherine_meulemans.webp',
       name: 'Catherine Meulemans',
       role: 'Galerie Arthema, Bruxelles',
     },

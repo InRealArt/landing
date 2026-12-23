@@ -17,7 +17,7 @@ export default function SimulatorsPageClient() {
         {/* Header */}
         <div className="text-center mb-28 border-b border-[var(--border-light)] pb-20">
           <span className="section-number">Outils Professionnels</span>
-          <h1 data-anim="sim-hero-title" className="text-6xl md:text-8xl serif italic text-[var(--ink-black)] mt-6 mb-8 leading-none">
+          <h1 data-anim="sim-hero-title" className="text-4xl sm:text-6xl md:text-8xl serif italic text-[var(--ink-black)] mt-6 mb-8 leading-none">
             Tous les{' '}
             <span className="text-[var(--gold-accent)]">Simulateurs</span>
           </h1>

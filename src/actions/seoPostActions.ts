@@ -2,11 +2,17 @@
 
 import { prisma } from '@/lib/prisma'
 import { SeoPost } from '@/types/seoPost'
+import { getImageUrl } from '@/lib/cloufare/r2/url'
 
 // Champs lourds inutiles aux cartes d'articles (HTML complet, JSON-LD) : exclus des listes,
 // qui sont sérialisées dans le HTML de la page en FR et en EN. Seul getPostBySlug les charge.
 const CARD_OMIT = { content: true, generatedHtml: true, generatedArticleHtml: true, jsonLd: true } as const
 const EMPTY_HEAVY_FIELDS = { content: '', generatedArticleHtml: null, jsonLd: null }
+
+// Les URL Firebase enregistrées en base sont servies par R2 (même arborescence)
+function withR2Image<T extends { mainImageUrl?: string | null }>(post: T): T {
+    return { ...post, mainImageUrl: getImageUrl(post.mainImageUrl) }
+}
 
 export async function getFeaturedPost(languageId: number): Promise<SeoPost | null> {
     try {
@@ -32,7 +38,7 @@ export async function getFeaturedPost(languageId: number): Promise<SeoPost | nul
             }
         })
 
-        return post ? ({ ...post, ...EMPTY_HEAVY_FIELDS } as SeoPost) : null
+        return post ? (withR2Image({ ...post, ...EMPTY_HEAVY_FIELDS }) as SeoPost) : null
     } catch (error) {
         console.error('Erreur lors de la récupération du post épinglé:', error)
         return null
@@ -103,7 +109,7 @@ export async function getPublishedPosts(
             })
         ])
         return {
-            posts: posts as unknown as SeoPost[],
+            posts: posts.map(withR2Image) as unknown as SeoPost[],
             total
         }
     } catch (error) {
@@ -212,7 +218,7 @@ export async function getPostBySlug(slug: string, languageCode: string): Promise
             }
         })
 
-        return post as SeoPost | null
+        return post ? (withR2Image(post) as SeoPost) : null
     } catch (error) {
         console.error('Erreur lors de la récupération du post par slug:', error)
         return null
@@ -252,7 +258,7 @@ export async function getRelatedPosts(
             languageId: post.languageId,
             originalPostId: post.originalPostId,
             title: post.title,
-            mainImageUrl: post.mainImageUrl,
+            mainImageUrl: getImageUrl(post.mainImageUrl),
             mainImageAlt: post.mainImageAlt,
             metaDescription: post.metaDescription,
             metaKeywords: post.metaKeywords,
@@ -540,7 +546,7 @@ export async function getPostsByCategorySlug(
         }))
 
         return {
-            posts: postsWithTranslatedCategory as SeoPost[],
+            posts: postsWithTranslatedCategory.map(withR2Image) as SeoPost[],
             total,
             category: {
                 id: primaryCategory.id,
@@ -637,7 +643,7 @@ export async function getPostsByCategory(
         }))
 
         return {
-            posts: postsWithTranslatedCategory as SeoPost[],
+            posts: postsWithTranslatedCategory.map(withR2Image) as SeoPost[],
             total,
             category: {
                 id: category.id,
@@ -713,7 +719,7 @@ export async function getPostsMentioningArtist(
             languageId: post.languageId,
             originalPostId: post.originalPostId,
             title: post.title,
-            mainImageUrl: post.mainImageUrl,
+            mainImageUrl: getImageUrl(post.mainImageUrl),
             mainImageAlt: post.mainImageAlt,
             metaDescription: post.metaDescription,
             metaKeywords: post.metaKeywords,

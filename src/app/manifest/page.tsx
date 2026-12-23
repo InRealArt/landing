@@ -84,7 +84,7 @@ export default function ManifestPage() {
                   as="span"
                   className="section-number block mb-6"
                 />
-                <h2 className="text-5xl md:text-6xl xl:text-7xl serif italic leading-none text-textColor mb-6">
+                <h2 className="text-4xl sm:text-5xl md:text-6xl xl:text-7xl serif italic leading-none text-textColor mb-6">
                   <TranslatedText
                     translationKey="manifest.sectionTitle"
                     as="span"

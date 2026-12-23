@@ -47,7 +47,7 @@ export default function Breadcrumb({ items, className = '', showIcons = false }:
     <nav className={`text-sm ${className}`} aria-label="Breadcrumb">
       <ol className="flex items-center space-x-2">
         {items.map((item, index) => (
-          <li key={index} className="flex items-center">
+          <li key={index} className={`flex items-center ${item.current ? 'min-w-0' : 'shrink-0'}`}>
             {index > 0 && (
               <div className="mr-2">
                 <ChevronIcon />
@@ -64,7 +64,7 @@ export default function Breadcrumb({ items, className = '', showIcons = false }:
               </Link>
             ) : (
               <div 
-                className={`${item.current ? 'text-textColor' : 'text-grayText'} flex items-center space-x-1`}
+                className={`${item.current ? 'text-textColor' : 'text-grayText'} flex min-w-0 items-center space-x-1`}
                 title={item.current ? item.label : undefined}
                 aria-current={item.current ? 'page' : undefined}
               >

@@ -13,7 +13,7 @@ export default function LeasingHero() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
           <div>
             <span className="section-number">Ingénierie Financière & Art</span>
-            <h1 className="text-5xl md:text-7xl lg:text-8xl serif leading-tight text-ink-black">
+            <h1 className="text-[2rem] sm:text-5xl md:text-7xl lg:text-8xl serif leading-tight text-ink-black">
               L&apos;Art devient un <span className="italic text-gold-accent">Investissement</span> fluide.
             </h1>
             <p className="text-sm md:text-sm uppercase tracking-[0.25em] md:tracking-[0.3em] text-gray-400 mt-12 leading-relaxed max-w-lg">

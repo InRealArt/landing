@@ -153,6 +153,14 @@
   font-size: 0.95rem;
 }
 
+/* Mobile : un tableau large défile dans son cadre au lieu d'élargir la page */
+@media (max-width: 767px) {
+  #blog-content-container table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
 #blog-content-container table td,
 #blog-content-container table th {
   padding: 0.75rem 1rem;

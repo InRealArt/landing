@@ -39,6 +39,9 @@ export function firebaseUrlToR2(firebaseUrl: string): string | null {
 export function getImageUrl(relativePath: string | null | undefined): string | null {
   if (!relativePath) return null
 
+  // Fichier local servi par Next (public/) : ne pas le préfixer avec l'URL R2
+  if (relativePath.startsWith('/')) return relativePath
+
   if (relativePath.startsWith('https://') || relativePath.startsWith('http://')) {
     // Convertir les URLs Firebase vers R2
     try {

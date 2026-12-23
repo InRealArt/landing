@@ -21,7 +21,7 @@ export default function ImmobilierClient() {
               <span className="section-number">
                 <TranslatedText translationKey="immobilier.hero.sectionNumber" />
               </span>
-              <h1 className="serif text-6xl md:text-8xl leading-tight text-[var(--ink-black)]">
+              <h1 className="serif text-4xl sm:text-6xl md:text-8xl leading-tight text-[var(--ink-black)]">
                 <TranslatedText translationKey="immobilier.hero.title" />{' '}
                 <em className="italic" style={{ color: 'var(--gold-accent)' }}>
                   <TranslatedText translationKey="immobilier.hero.titleEmphasis" />

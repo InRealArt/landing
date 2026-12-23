@@ -1,3 +1,5 @@
+import { getImageUrl } from '@/lib/cloufare/r2/url'
+
 /**
  * Transforms YouTube watch URLs to embed URLs in iframe src attributes.
  * Handles:
@@ -30,6 +32,14 @@ function fixYouTubeEmbedUrls(html: string): string {
 /**
  * Applies all HTML transformations before rendering a blog post.
  */
+// Les images des articles pointent encore vers Firebase : mêmes chemins sur R2
+function rewriteFirebaseImages(html: string): string {
+  return html.replace(
+    /https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[^"'\s<>)\\]+/g,
+    (url) => encodeURI(getImageUrl(url) ?? url)
+  )
+}
+
 export function transformPostHtml(html: string): string {
-  return fixYouTubeEmbedUrls(html)
+  return rewriteFirebaseImages(fixYouTubeEmbedUrls(html))
 }

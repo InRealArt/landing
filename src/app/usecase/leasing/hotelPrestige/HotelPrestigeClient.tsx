@@ -21,7 +21,7 @@ export default function HotelPrestigeClient() {
               <span className="section-number">
                 <TranslatedText translationKey="hotelPrestige.hero.sectionNumber" />
               </span>
-              <h1 className="serif text-6xl md:text-8xl leading-tight text-[var(--ink-black)]">
+              <h1 className="serif text-4xl sm:text-6xl md:text-8xl leading-tight text-[var(--ink-black)]">
                 <TranslatedText translationKey="hotelPrestige.hero.title" />{' '}
                 <em className="italic" style={{ color: 'var(--gold-accent)' }}>
                   <TranslatedText translationKey="hotelPrestige.hero.titleEmphasis" />

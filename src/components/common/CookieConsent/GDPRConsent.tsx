@@ -223,7 +223,7 @@ const GDPRConsentBanner = () => {
 
       {/* Bannière principale - Style InRealArt Gallery */}
       {state.showBanner && (
-        <div className="fixed bottom-0 left-0 right-0 bg-canvas-white text-ink-black z-50 border-t border-border-light">
+        <div className="fixed bottom-0 left-0 right-0 bg-[var(--canvas-bg)] text-ink-black z-50 border-t border-border-light">
           <div className="max-w-screen-2xl mx-auto px-10 py-8">
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="flex-1">
@@ -236,21 +236,21 @@ const GDPRConsentBanner = () => {
                   <span className="text-gold-accent not-italic">personnalisée</span>
                 </h3>
                 
-                <p className="text-sm text-gray-500 leading-loose mb-6 max-w-2xl">
+                <p className="text-sm text-gray-500 dark:text-gray-400 leading-loose mb-6 max-w-2xl">
                   {t('cookieConsent.valueProposition')}
                 </p>
 
                 {/* Benefits list - Style élégant */}
                 <div className="mb-6 space-y-2">
-                  <div className="flex items-center gap-3 text-sm text-gray-600">
+                  <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
                     <span className="w-1.5 h-1.5 bg-gold-accent rounded-full"></span>
                     <span>{t('cookieConsent.benefit1')}</span>
                   </div>
-                  <div className="flex items-center gap-3 text-sm text-gray-600">
+                  <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
                     <span className="w-1.5 h-1.5 bg-gold-accent rounded-full"></span>
                     <span>{t('cookieConsent.benefit2')}</span>
                   </div>
-                  <div className="flex items-center gap-3 text-sm text-gray-600">
+                  <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
                     <span className="w-1.5 h-1.5 bg-gold-accent rounded-full"></span>
                     <span>{t('cookieConsent.benefit3')}</span>
                   </div>
@@ -286,7 +286,7 @@ const GDPRConsentBanner = () => {
       {/* Modal des préférences - Style InRealArt Gallery */}
       {state.showPreferences && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-canvas-white rounded-none max-w-5xl w-full max-h-[90vh] overflow-y-auto border border-border-light">
+          <div className="bg-[var(--canvas-bg)] rounded-none max-w-5xl w-full max-h-[90vh] overflow-y-auto border border-border-light">
             <div className="p-10">
               <div className="flex justify-between items-start mb-8 border-b border-border-light pb-6">
                 <div>
@@ -312,7 +312,7 @@ const GDPRConsentBanner = () => {
                 <p className="serif text-xl italic text-ink-black mb-2">
                   {t('cookieConsent.transparencyNotice')}
                 </p>
-                <p className="text-sm text-gray-500 leading-loose">
+                <p className="text-sm text-gray-500 dark:text-gray-400 leading-loose">
                   {t('cookieConsent.transparencyDescription')}
                 </p>
               </div>
@@ -326,7 +326,7 @@ const GDPRConsentBanner = () => {
                       {t('cookieConsent.alwaysActive')}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-500 leading-loose mb-3">
+                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-loose mb-3">
                     {t('cookieConsent.necessaryDescription')}
                   </p>
                   <div className="text-sm text-gray-400 space-y-1">
@@ -349,7 +349,7 @@ const GDPRConsentBanner = () => {
                       <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold-accent"></div>
                     </label>
                   </div>
-                  <p className="text-sm text-gray-500 leading-loose mb-3">
+                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-loose mb-3">
                     {t('cookieConsent.marketingDescription')}
                   </p>
                   {!state.preferences.marketing && (
@@ -373,7 +373,7 @@ const GDPRConsentBanner = () => {
                       <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold-accent"></div>
                     </label>
                   </div>
-                  <p className="text-sm text-gray-500 leading-loose mb-3">
+                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-loose mb-3">
                     {t('cookieConsent.functionalityDescription')}
                   </p>
                   {!state.preferences.functionality && (
@@ -397,7 +397,7 @@ const GDPRConsentBanner = () => {
                       <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold-accent"></div>
                     </label>
                   </div>
-                  <p className="text-sm text-gray-500 leading-loose mb-3">
+                  <p className="text-sm text-gray-500 dark:text-gray-400 leading-loose mb-3">
                     {t('cookieConsent.analyticsDescription')}
                   </p>
                   {!state.preferences.analytics && (

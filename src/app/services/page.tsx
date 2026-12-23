@@ -79,7 +79,7 @@ export default async function ServicesPage() {
           <span className="block text-xs uppercase tracking-[0.5em] mb-6 montserrat text-grayText">
             {t('services.hero.eyebrow')}
           </span>
-          <h1 className="serif text-6xl md:text-8xl mb-8 font-light text-textColor">
+          <h1 className="serif text-4xl sm:text-6xl md:text-8xl mb-8 font-light text-textColor">
             {t('services.hero.title')}{' '}
             <br />
             <span className="italic text-gold-accent">

@@ -13,7 +13,7 @@ export default function BlogPagination({ totalPages }: BlogPaginationProps) {
 
   return (
     <div className="flex justify-center mt-16">
-      <nav className="flex items-center gap-1" aria-label="Pagination">
+      <nav className="flex flex-wrap items-center justify-center gap-1 px-4" aria-label="Pagination">
         {page > 1 && (
           <button
             onClick={() => setPage(page - 1)}
@@ -24,7 +24,7 @@ export default function BlogPagination({ totalPages }: BlogPaginationProps) {
           </button>
         )}
 
-        <div className="flex gap-1">
+        <div className="flex flex-wrap justify-center gap-1">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
             <button
               key={p}
