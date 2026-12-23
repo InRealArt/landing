@@ -298,7 +298,7 @@ export const createGameRegistrationAdminTemplate = (name: string, email: string,
                 </div>
                 <div class="footer">
                     <p><strong>InRealArt</strong></p>
-                    <p>Généré le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR')}</p>
+                    <p>Généré le ${new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })} à ${new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris' })}</p>
                 </div>
             </div>
         </body>
@@ -375,7 +375,7 @@ export const createGameRegistrationAdminTemplate = (name: string, email: string,
             </div>
             <div class="footer">
                 <p><strong>InRealArt</strong></p>
-                <p>Generated on ${new Date().toLocaleDateString('en-US')} at ${new Date().toLocaleTimeString('en-US')}</p>
+                <p>Generated on ${new Date().toLocaleDateString('en-US', { timeZone: 'Europe/Paris' })} at ${new Date().toLocaleTimeString('en-US', { timeZone: 'Europe/Paris' })}</p>
             </div>
         </div>
     </body>

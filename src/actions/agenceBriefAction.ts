@@ -40,7 +40,7 @@ function buildEmailHtml(data: BriefData): string {
   const gray = '#888888'
   const date = new Date().toLocaleDateString('fr-FR', {
     year: 'numeric', month: 'long', day: 'numeric',
-    hour: '2-digit', minute: '2-digit',
+    hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris',
   })
 
   const BUDGET_LABELS: Record<string, string> = {
@@ -98,11 +98,8 @@ export async function submitAgenceBrief(input: AgenceBriefInput): Promise<Agence
 
   const { recaptchaToken, ...data } = parsed.data
 
-  if (recaptchaToken) {
-    const isValid = await verifyRecaptchaToken(recaptchaToken)
-    if (!isValid) {
-      return { success: false, error: 'recaptcha_failed' }
-    }
+  if (!recaptchaToken || !(await verifyRecaptchaToken(recaptchaToken))) {
+    return { success: false, error: 'recaptcha_failed' }
   }
 
   try {

@@ -60,7 +60,7 @@ function createArtistApplicationEmailHtml(
     month: 'long',
     day: 'numeric',
     hour: '2-digit',
-    minute: '2-digit',
+    minute: '2-digit', timeZone: 'Europe/Paris',
   })
 
   const row = (label: string, value: string | undefined | null) => {

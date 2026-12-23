@@ -83,16 +83,13 @@ export async function downloadCatalog(formData: FormData): Promise<CatalogDownlo
 
         const { email, recaptchaToken } = validatedFields.data
 
-        // Vérification reCAPTCHA si un token est fourni
-        if (recaptchaToken) {
-            const isRecaptchaValid = await verifyRecaptchaToken(recaptchaToken)
-            if (!isRecaptchaValid) {
-                return {
-                    success: false,
-                    message: getCatalogMessage('recaptchaFailed', rawData.language),
-                    errors: {
-                        recaptcha: [getCatalogMessage('recaptchaFailed', rawData.language)]
-                    }
+        // Vérification reCAPTCHA : jeton obligatoire
+        if (!recaptchaToken || !(await verifyRecaptchaToken(recaptchaToken))) {
+            return {
+                success: false,
+                message: getCatalogMessage('recaptchaFailed', rawData.language),
+                errors: {
+                    recaptcha: [getCatalogMessage('recaptchaFailed', rawData.language)]
                 }
             }
         }

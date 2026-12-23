@@ -39,7 +39,7 @@ function buildEmailHtml(data: ContactData): string {
   const gray = '#888888'
   const date = new Date().toLocaleDateString('fr-FR', {
     year: 'numeric', month: 'long', day: 'numeric',
-    hour: '2-digit', minute: '2-digit',
+    hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris',
   })
 
   const SECTOR_LABELS: Record<string, string> = {
@@ -106,11 +106,8 @@ export async function submitCapitalContact(input: CapitalContactInput): Promise<
 
   const { recaptchaToken, ...data } = parsed.data
 
-  if (recaptchaToken) {
-    const isValid = await verifyRecaptchaToken(recaptchaToken)
-    if (!isValid) {
-      return { success: false, error: 'recaptcha_failed' }
-    }
+  if (!recaptchaToken || !(await verifyRecaptchaToken(recaptchaToken))) {
+    return { success: false, error: 'recaptcha_failed' }
   }
 
   try {

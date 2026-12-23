@@ -9,6 +9,7 @@ import { gameTranslations } from '@/locales/gameComponents';
 import Button from '@/components/common/Button';
 import { subscribeToNewsletter } from '@/actions/newsletterActions';
 import 'react-phone-number-input/style.css';
+import { useLazyRecaptcha } from '@/hooks/useLazyRecaptcha';
 
 interface GameRegistrationProps {
   game: GamePage;
@@ -17,6 +18,7 @@ interface GameRegistrationProps {
 export default function GameRegistration({ game }: GameRegistrationProps) {
   const { language } = useTranslation();
   const t = gameTranslations[language];
+  const { executeRecaptcha } = useLazyRecaptcha({ preloadOnInteraction: true, interactionTarget: 'form' });
   const [formData, setFormData] = useState({
     email: '',
     firstName: '',
@@ -90,6 +92,8 @@ export default function GameRegistration({ game }: GameRegistrationProps) {
         const newsletterFormData = new FormData();
         newsletterFormData.append('email', formData.email);
         newsletterFormData.append('language', language);
+        const newsletterToken = await executeRecaptcha('newsletter_subscribe');
+        if (newsletterToken) newsletterFormData.append('recaptchaToken', newsletterToken);
         
         const newsletterResult = await subscribeToNewsletter(newsletterFormData);
         
@@ -100,6 +104,8 @@ export default function GameRegistration({ game }: GameRegistrationProps) {
       }
 
       // Register for the game
+      const recaptchaToken = await executeRecaptcha('game_registration');
+      if (!recaptchaToken) throw new Error('reCAPTCHA indisponible');
       const response = await fetch('/api/game-registration', {
         method: 'POST',
         headers: {
@@ -110,10 +116,8 @@ export default function GameRegistration({ game }: GameRegistrationProps) {
           name: `${formData.firstName} ${formData.lastName}`,
           phone: formData.phone,
           gameSlug: game.slug,
-          artworkName: game.artwork.name,
           language: language,
-          brevoListIdFr: game.brevoListIdFr,
-          brevoListIdEn: game.brevoListIdEn,
+          recaptchaToken,
         }),
       });
 

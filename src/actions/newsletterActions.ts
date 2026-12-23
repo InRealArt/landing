@@ -99,16 +99,13 @@ export async function subscribeToNewsletter(formData: FormData): Promise<Newslet
 
         const { email, recaptchaToken } = validatedFields.data
 
-        // Vérification reCAPTCHA si un token est fourni
-        if (recaptchaToken) {
-            const isRecaptchaValid = await verifyRecaptchaToken(recaptchaToken)
-            if (!isRecaptchaValid) {
-                return {
-                    success: false,
-                    message: getNewsletterMessage('recaptchaFailed', rawData.language),
-                    errors: {
-                        recaptcha: [getNewsletterMessage('recaptchaFailed', rawData.language)]
-                    }
+        // Vérification reCAPTCHA : jeton obligatoire
+        if (!recaptchaToken || !(await verifyRecaptchaToken(recaptchaToken))) {
+            return {
+                success: false,
+                message: getNewsletterMessage('recaptchaFailed', rawData.language),
+                errors: {
+                    recaptcha: [getNewsletterMessage('recaptchaFailed', rawData.language)]
                 }
             }
         }
