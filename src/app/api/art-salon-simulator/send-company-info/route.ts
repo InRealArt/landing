@@ -1,49 +1,53 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { sendEmailViaBrevo } from '@/utils/emailTemplates'
+import { escapeHtml, sendEmailViaBrevo } from '@/utils/emailTemplates'
+import { emailHighlight, emailLayout, emailLink, emailRows } from '@/utils/emailLayout'
 import { ArtSalonInputs, ArtSalonResults } from '@/utils/artSalonCalculations'
 
 // Create email template for art salon results
 function createArtSalonAdminEmailTemplate(formData: ArtSalonInputs, results: ArtSalonResults): string {
-  const { personalInfo, salonDetails, breakdown } = results;
-  
-  return `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #b89c72; margin-bottom: 20px;">🎟️ Nouvelle simulation de salon d'art</h2>
-      
-      <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-        <h3 style="color: #333; margin-top: 0;">Informations personnelles</h3>
-        <p><strong>Nom:</strong> ${personalInfo.firstName} ${personalInfo.lastName}</p>
-        <p><strong>Email:</strong> ${personalInfo.email}</p>
-        <p><strong>Téléphone:</strong> ${personalInfo.phone}</p>
-      </div>
+  const { personalInfo, salonDetails, breakdown } = results
 
-      <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-        <h3 style="color: #333; margin-top: 0;">Détails du salon</h3>
-        <p><strong>Salon:</strong> ${salonDetails.name}</p>
-        <p><strong>Formule:</strong> ${salonDetails.formula}</p>
-        <p><strong>Durée:</strong> ${salonDetails.days} jours</p>
-        <p><strong>Nombre de personnes:</strong> ${salonDetails.persons}</p>
-        ${salonDetails.accommodationComfort ? `<p><strong>Confort:</strong> ${salonDetails.accommodationComfort}</p>` : ''}
-        <p><strong>Accompagnement pro:</strong> ${salonDetails.professionalSupport ? 'Oui' : 'Non'}</p>
-      </div>
+  // Les valeurs viennent du navigateur : toujours échappées
+  const text = (value: unknown) => escapeHtml(String(value ?? ''))
+  const euros = (value: number) => `${Number(value).toLocaleString('fr-FR')} €`
+  const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
 
-      <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-        <h3 style="color: #333; margin-top: 0;">Détail des coûts</h3>
-        <p><strong>Transport:</strong> ${breakdown.transport}€</p>
-        <p><strong>Hébergement:</strong> ${breakdown.accommodation}€</p>
-        <p><strong>Pass salon:</strong> ${breakdown.pass}€</p>
-        ${breakdown.comfortSupplement > 0 ? `<p><strong>Supplément confort:</strong> ${breakdown.comfortSupplement}€</p>` : ''}
-        <hr style="margin: 15px 0;">
-        <p style="font-size: 18px; font-weight: bold; color: #b89c72;">
-          <strong>TOTAL TTC: ${breakdown.total}€</strong>
-        </p>
-      </div>
-
-      <p style="color: #666; font-size: 12px; margin-top: 30px;">
-        Email envoyé automatiquement depuis le simulateur de salon d'art InRealArt
-      </p>
-    </div>
-  `;
+  return emailLayout({
+    title: 'Nouvelle simulation',
+    accent: "Salon d'art",
+    sections: [
+      {
+        title: 'Informations personnelles',
+        content: emailRows([
+          ['Nom', `${text(personalInfo.firstName)} ${text(personalInfo.lastName)}`],
+          ['Email', emailLink(text(personalInfo.email))],
+          ['Téléphone', text(personalInfo.phone)],
+        ]),
+      },
+      {
+        title: 'Détails du salon',
+        content: emailRows([
+          ['Salon', text(salonDetails.name)],
+          ['Formule', capitalize(text(salonDetails.formula))],
+          ['Durée', `${text(salonDetails.days)} jours`],
+          ['Personnes', text(salonDetails.persons)],
+          ['Confort', capitalize(text(salonDetails.accommodationComfort))],
+          ['Accompagnement pro', salonDetails.professionalSupport ? 'Oui' : 'Non'],
+        ]),
+      },
+      {
+        title: 'Détail des coûts',
+        content: emailRows([
+          ['Transport', euros(breakdown.transport)],
+          ['Hébergement', euros(breakdown.accommodation)],
+          ['Pass salon', euros(breakdown.pass)],
+          ['Supplément confort', breakdown.comfortSupplement > 0 ? euros(breakdown.comfortSupplement) : ''],
+        ]),
+      },
+    ],
+    closing: emailHighlight('Total TTC', euros(breakdown.total)),
+    footer: "Ce message est généré automatiquement depuis le simulateur de salon d'art.",
+  })
 }
 
 export async function POST(request: NextRequest) {

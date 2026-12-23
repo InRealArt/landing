@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { sendEmailViaBrevo } from '@/utils/emailTemplates'
+import { escapeHtml, sendEmailViaBrevo } from '@/utils/emailTemplates'
+import { emailHighlight, emailLayout, emailNote, emailRows, emailText } from '@/utils/emailLayout'
 import { generateArtSalonPDF } from '@/utils/pdfGenerator'
 
 // Schema for validating the request data
@@ -37,104 +38,53 @@ const sendPDFSchema = z.object({
   })
 })
 
-// Create email template for art salon results
-function createArtSalonUserEmailTemplate(formData: any, results: any): string {
-  const { personalInfo, salonDetails, breakdown } = results;
-  
-  return `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #b89c72; margin-bottom: 20px;">🎟️ Votre simulation personnalisée - Salon d'art</h2>
-      
-      <p>Bonjour ${personalInfo.firstName} ${personalInfo.lastName},</p>
-      
-              <p>Merci d'avoir utilisé notre simulateur de coûts pour les salons d'art. Vous trouverez en pièce jointe votre simulation détaillée au format PDF.</p>
-      
-      <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-                  <h3 style="color: #333; margin-top: 0;">📍 Résumé de votre simulation</h3>
-        <p><strong>Salon :</strong> ${salonDetails.name}</p>
-        <p><strong>Formule :</strong> ${salonDetails.formula}</p>
-        <p><strong>Durée :</strong> ${salonDetails.days} jour(s)</p>
-        <p><strong>Nombre de personnes :</strong> ${results.totalPersons}${salonDetails.professionalSupport ? ' (+1 accompagnement professionnel)' : ''}</p>
-        
-        <div style="border-top: 2px solid #b89c72; padding-top: 15px; margin-top: 15px;">
-          <p style="font-size: 18px; font-weight: bold; color: #b89c72; margin: 0;">
-            <strong>TOTAL ESTIMÉ : ${formatPrice(breakdown.total)}</strong>
-          </p>
-        </div>
-      </div>
-      
-      <div style="background-color: #e0e7ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-        <p style="margin: 0; font-size: 14px; color: #4c1d95;">
-                     📎 <strong>Votre simulation détaillée est disponible en pièce jointe</strong> - Elle contient tous les détails de votre simulation avec la répartition complète des coûts.
-        </p>
-      </div>
-      
-      <p>Cette simulation est calculée sur la base des informations que vous avez fournies. Pour une demande personnalisée ou des questions spécifiques, n'hésitez pas à nous contacter.</p>
-      
-      <div style="background-color: #7a5f32; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
-        <p style="margin: 0; font-weight: bold;">🎨 InRealArt</p>
-        <p style="margin: 5px 0 0 0; font-size: 14px;">Votre partenaire pour l'art et les salons d'art</p>
-        <p style="margin: 10px 0 0 0; font-size: 14px;">
-          📧 <a href="mailto:teaminrealart@gmail.com" style="color: white; text-decoration: underline;">teaminrealart@gmail.com</a>
-        </p>
-      </div>
-    </div>
-  `;
-}
+// Mail envoyé au visiteur ; withPdf = false quand la génération du PDF a échoué
+function createArtSalonUserEmailTemplate(results: z.infer<typeof sendPDFSchema>['results'], withPdf = true): string {
+  const { personalInfo, salonDetails, breakdown } = results
+  const name = escapeHtml(`${personalInfo.firstName} ${personalInfo.lastName}`)
+  const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
 
-// Fallback email template (if PDF generation fails)
-function createArtSalonFallbackEmailTemplate(formData: any, results: any): string {
-  const { personalInfo, salonDetails, breakdown } = results;
-  
-  return `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #b89c72; margin-bottom: 20px;">🎟️ Votre simulation personnalisée - Salon d'art</h2>
-      
-      <p>Bonjour ${personalInfo.firstName} ${personalInfo.lastName},</p>
-      
-      <p>Merci d'avoir utilisé notre simulateur de coûts pour les salons d'art. Voici le détail de votre simulation :</p>
-      
-      <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-        <h3 style="color: #333; margin-top: 0;">📍 Détails du salon</h3>
-        <p><strong>Salon :</strong> ${salonDetails.name}</p>
-        <p><strong>Formule :</strong> ${salonDetails.formula}</p>
-        <p><strong>Durée :</strong> ${salonDetails.days} jour(s)</p>
-        <p><strong>Nombre de personnes :</strong> ${results.totalPersons}</p>
-        <p><strong>Confort hébergement :</strong> ${salonDetails.accommodationComfort}</p>
-        <p><strong>Accompagnement professionnel :</strong> ${salonDetails.professionalSupport ? 'Oui' : 'Non'}</p>
-      </div>
-      
-      <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-        <h3 style="color: #333; margin-top: 0;">💰 Détail des coûts</h3>
-        <p><strong>Transport :</strong> ${formatPrice(breakdown.transport)}</p>
-        <p><strong>Hébergement :</strong> ${formatPrice(breakdown.accommodation)}</p>
-        <p><strong>Pass salon :</strong> ${formatPrice(breakdown.pass)}</p>
-        ${breakdown.comfortSupplement > 0 ? `<p><strong>Supplément confort :</strong> ${formatPrice(breakdown.comfortSupplement)}</p>` : ''}
-        
-        <div style="border-top: 2px solid #b89c72; padding-top: 10px; margin-top: 15px;">
-          <p style="font-size: 18px; font-weight: bold; color: #b89c72;">
-            <strong>TOTAL : ${formatPrice(breakdown.total)}</strong>
-          </p>
-        </div>
-      </div>
-      
-      <div style="background-color: #fef3c7; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-        <p style="margin: 0; font-size: 14px; color: #92400e;">
-          📧 <strong>Simulation PDF en cours d'envoi</strong> - Vous recevrez votre simulation détaillée au format PDF dans un email séparé sous peu.
-        </p>
-      </div>
-      
-      <p>Cette simulation est calculée sur la base des informations que vous avez fournies. Pour une demande personnalisée ou des questions spécifiques, n'hésitez pas à nous contacter.</p>
-      
-      <div style="background-color: #7a5f32; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
-        <p style="margin: 0; font-weight: bold;">🎨 InRealArt</p>
-        <p style="margin: 5px 0 0 0; font-size: 14px;">Votre partenaire pour l'art et les salons d'art</p>
-        <p style="margin: 10px 0 0 0; font-size: 14px;">
-          📧 <a href="mailto:teaminrealart@gmail.com" style="color: white; text-decoration: underline;">teaminrealart@gmail.com</a>
-        </p>
-      </div>
-    </div>
-  `;
+  return emailLayout({
+    title: 'Votre simulation',
+    accent: "Salon d'art",
+    intro:
+      emailText(`Bonjour ${name},`) +
+      emailText(`Merci d'avoir utilisé notre simulateur de coûts pour les salons d'art. ${withPdf
+        ? 'Vous trouverez en pièce jointe votre simulation détaillée au format PDF.'
+        : 'Voici le détail de votre simulation :'}`),
+    sections: [
+      {
+        title: 'Résumé de votre simulation',
+        content: emailRows([
+          ['Salon', escapeHtml(salonDetails.name)],
+          ['Formule', capitalize(escapeHtml(salonDetails.formula))],
+          ['Durée', `${salonDetails.days} jour(s)`],
+          ['Personnes', `${results.totalPersons}${salonDetails.professionalSupport ? ' (+1 accompagnement professionnel)' : ''}`],
+          ...(withPdf ? [] : [
+            ['Confort hébergement', capitalize(escapeHtml(salonDetails.accommodationComfort))],
+            ['Accompagnement pro', salonDetails.professionalSupport ? 'Oui' : 'Non'],
+          ] as [string, string][]),
+        ]),
+      },
+      ...(withPdf ? [] : [{
+        title: 'Détail des coûts',
+        content: emailRows([
+          ['Transport', formatPrice(breakdown.transport)],
+          ['Hébergement', formatPrice(breakdown.accommodation)],
+          ['Pass salon', formatPrice(breakdown.pass)],
+          ['Supplément confort', breakdown.comfortSupplement > 0 ? formatPrice(breakdown.comfortSupplement) : ''],
+        ]),
+      }]),
+    ],
+    closing:
+      emailHighlight('Total estimé', formatPrice(breakdown.total)) +
+      emailNote(withPdf
+        ? '<strong>Votre simulation détaillée est disponible en pièce jointe.</strong> Elle contient tous les détails avec la répartition complète des coûts.'
+        : '<strong>Simulation PDF en cours d\'envoi.</strong> Vous recevrez votre simulation détaillée au format PDF dans un email séparé sous peu.') +
+      emailText("Cette simulation est calculée sur la base des informations que vous avez fournies. Pour une demande personnalisée ou des questions spécifiques, n'hésitez pas à nous contacter."),
+    footer: "Votre partenaire pour l'art et les salons d'art.",
+    contactEmail: 'teaminrealart@gmail.com',
+  })
 }
 
 // Helper function to format prices
@@ -180,7 +130,7 @@ export async function POST(request: Request) {
       await sendEmailViaBrevo(
         formData.email,
         'Votre simulation salon d\'art - InRealArt',
-        createArtSalonUserEmailTemplate(formData, results),
+        createArtSalonUserEmailTemplate(results),
         [pdfAttachment]
       )
 
@@ -193,7 +143,7 @@ export async function POST(request: Request) {
       console.error('PDF generation failed, sending email without PDF:', pdfError)
       
       // Fallback: send email without PDF but mention it will be sent separately
-      const fallbackTemplate = createArtSalonFallbackEmailTemplate(formData, results)
+      const fallbackTemplate = createArtSalonUserEmailTemplate(results, false)
 
       // Send email without PDF
       await sendEmailViaBrevo(

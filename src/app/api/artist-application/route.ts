@@ -71,9 +71,14 @@ function createArtistApplicationEmailHtml(
 
   const section = (number: string, title: string, rows: string) => `
     <div style="margin-bottom:32px;">
-      <div style="border-bottom:1px solid #e8e0d0;padding-bottom:10px;margin-bottom:16px;display:flex;align-items:baseline;gap:12px;">
-        <span style="font-family:Georgia,serif;font-style:italic;color:${gold};font-size:22px;">${number}</span>
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.25em;color:${dark};font-weight:700;">${title}</span>
+      <!-- Tableau plutôt que flex : les clients mail ne le gèrent pas de façon fiable -->
+      <div style="border-bottom:1px solid #e8e0d0;padding-bottom:10px;margin-bottom:16px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+          <tr>
+            <td style="vertical-align:baseline;padding:0 12px 0 0;font-family:Georgia,serif;font-style:italic;color:${gold};font-size:22px;">${number}</td>
+            <td style="vertical-align:baseline;padding:0;font-size:10px;text-transform:uppercase;letter-spacing:0.25em;color:${dark};font-weight:700;">${title}</td>
+          </tr>
+        </table>
       </div>
       <table style="width:100%;border-collapse:collapse;">${rows}</table>
     </div>`

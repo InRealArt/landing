@@ -1,103 +1,86 @@
 import { NextResponse } from 'next/server'
 import jsPDF from 'jspdf'
 import { sendEmailViaBrevo, escapeHtml } from '@/utils/emailTemplates'
+import { emailHighlight, emailLayout, emailLink, emailNote, emailRows, emailText } from '@/utils/emailLayout'
 import { type HeritageArtResults, calculateHeritageArtRecommendation } from '@/utils/heritageArtCalculations'
 import { heritageArtRequestSchema } from '@/utils/heritageArtSimulatorSchema'
 import { verifyRecaptchaToken } from '@/lib/recaptcha'
 
 
 
-// Create email template for heritage art results
-function createHeritageArtUserEmailTemplate(formData: any, results: HeritageArtResults): string {
-  const { personalInfo, recommendation, profil, objectif } = results;
-  
-  return `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #b89c72; margin-bottom: 20px;">🎨 Votre simulation personnalisée - Patrimoine & Art</h2>
-      
-      <p>Bonjour ${escapeHtml(personalInfo.firstName)} ${escapeHtml(personalInfo.lastName)},</p>
-      
-      <p>Merci d'avoir utilisé notre simulateur d'intégration de l'art dans un patrimoine. Vous trouverez en pièce jointe votre simulation détaillée au format PDF.</p>
-      
-      <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-        <h3 style="color: #333; margin-top: 0;">📊 Résumé de votre simulation</h3>
-        <p><strong>Profil patrimonial :</strong> ${profil}</p>
-        <p><strong>Objectif patrimonial :</strong> ${objectif}</p>
-        <p><strong>Recommandation :</strong> ${recommendation.minArt}% à ${recommendation.maxArt}% d'allocation artistique</p>
-        
-        <div style="border-top: 2px solid #b89c72; padding-top: 15px; margin-top: 15px;">
-          <p style="font-size: 18px; font-weight: bold; color: #b89c72; margin: 0;">
-            <strong>ALLOCATION RECOMMANDÉE : ${recommendation.artMoyenne}%</strong>
-          </p>
-        </div>
-      </div>
-      
-      <div style="background-color: #e0e7ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-        <p style="margin: 0; font-size: 14px; color: #4c1d95;">
-          📎 <strong>Votre simulation détaillée est disponible en pièce jointe</strong> - Elle contient tous les détails de votre simulation avec la répartition recommandée de votre patrimoine.
-        </p>
-      </div>
-      
-      <p>Cette simulation est calculée sur la base des informations que vous avez fournies. Pour une demande personnalisée ou des questions spécifiques, n'hésitez pas à nous contacter.</p>
-      
-      <div style="background-color: #7a5f32; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
-        <p style="margin: 0; font-weight: bold;">🎨 InRealArt</p>
-        <p style="margin: 5px 0 0 0; font-size: 14px;">Votre partenaire pour l'art et le patrimoine</p>
-        <p style="margin: 10px 0 0 0; font-size: 14px;">
-          📧 <a href="mailto:teaminrealart@gmail.com" style="color: white; text-decoration: underline;">teaminrealart@gmail.com</a>
-        </p>
-      </div>
-    </div>
-  `;
+// Mail envoyé au visiteur ; withPdf = false quand la génération du PDF a échoué
+function createHeritageArtUserEmailTemplate(results: HeritageArtResults, withPdf = true): string {
+  const { personalInfo, recommendation, profil, objectif, repartitionAjustee } = results
+
+  return emailLayout({
+    title: 'Votre simulation',
+    accent: 'Patrimoine & Art',
+    intro:
+      emailText(`Bonjour ${escapeHtml(personalInfo.firstName)} ${escapeHtml(personalInfo.lastName)},`) +
+      emailText(`Merci d'avoir utilisé notre simulateur d'intégration de l'art dans un patrimoine. ${withPdf
+        ? 'Vous trouverez en pièce jointe votre simulation détaillée au format PDF.'
+        : 'Voici le détail de votre simulation :'}`),
+    sections: [
+      {
+        title: 'Résumé de votre simulation',
+        content: emailRows([
+          ['Profil patrimonial', escapeHtml(profil)],
+          ['Objectif patrimonial', escapeHtml(objectif)],
+          ['Recommandation', withPdf
+            ? `${recommendation.minArt} % à ${recommendation.maxArt} % d'allocation artistique`
+            : escapeHtml(recommendation.texte)],
+        ]),
+      },
+      ...(withPdf ? [] : [{
+        title: 'Répartition recommandée',
+        content: emailRows([
+          ['Immobilier', `${repartitionAjustee.immobilier} %`],
+          ['Liquidités', `${repartitionAjustee.liquidites} %`],
+          ['Produits financiers', `${repartitionAjustee.financier} %`],
+          ['Biens tangibles', `${repartitionAjustee.tangibles} %`],
+          ['Art recommandé', `${repartitionAjustee.art} %`],
+        ]),
+      }]),
+    ],
+    closing:
+      emailHighlight('Allocation recommandée', `${recommendation.artMoyenne} %`) +
+      emailNote(withPdf
+        ? '<strong>Votre simulation détaillée est disponible en pièce jointe.</strong> Elle contient tous les détails avec la répartition recommandée de votre patrimoine.'
+        : '<strong>Simulation PDF en cours d\'envoi.</strong> Vous recevrez votre simulation détaillée au format PDF dans un email séparé sous peu.') +
+      emailText("Cette simulation est calculée sur la base des informations que vous avez fournies. Pour une demande personnalisée ou des questions spécifiques, n'hésitez pas à nous contacter."),
+    footer: "Votre partenaire pour l'art et le patrimoine.",
+    contactEmail: 'teaminrealart@gmail.com',
+  })
 }
 
-// Fallback email template (if PDF generation fails)
-function createHeritageArtFallbackEmailTemplate(formData: any, results: HeritageArtResults): string {
-  const { personalInfo, recommendation, profil, objectif, repartitionAjustee } = results;
-  
-  return `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #b89c72; margin-bottom: 20px;">🎨 Votre simulation personnalisée - Patrimoine & Art</h2>
-      
-      <p>Bonjour ${escapeHtml(personalInfo.firstName)} ${escapeHtml(personalInfo.lastName)},</p>
-      
-      <p>Merci d'avoir utilisé notre simulateur d'intégration de l'art dans un patrimoine. Voici le détail de votre simulation :</p>
-      
-      <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-        <h3 style="color: #333; margin-top: 0;">📊 Détails de votre profil</h3>
-        <p><strong>Profil patrimonial :</strong> ${profil}</p>
-        <p><strong>Objectif patrimonial :</strong> ${objectif}</p>
-        <p><strong>Recommandation :</strong> ${recommendation.texte}</p>
-      </div>
+// Notification à l'équipe après l'envoi du PDF
+function createHeritageArtAdminEmailTemplate(results: HeritageArtResults): string {
+  const { personalInfo, recommendation } = results
 
-      <div style="background-color: #f0f9ff; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-        <h3 style="color: #333; margin-top: 0;">🎯 Répartition recommandée</h3>
-        <ul style="list-style: none; padding: 0;">
-          <li style="margin-bottom: 8px;"><strong>Immobilier :</strong> ${repartitionAjustee.immobilier}%</li>
-          <li style="margin-bottom: 8px;"><strong>Liquidités :</strong> ${repartitionAjustee.liquidites}%</li>
-          <li style="margin-bottom: 8px;"><strong>Produits financiers :</strong> ${repartitionAjustee.financier}%</li>
-          <li style="margin-bottom: 8px;"><strong>Biens tangibles :</strong> ${repartitionAjustee.tangibles}%</li>
-          <li style="margin-bottom: 8px; color: #b89c72; font-weight: bold; border-top: 1px solid #ccc; padding-top: 8px;"><strong>Art recommandé :</strong> ${repartitionAjustee.art}%</li>
-        </ul>
-      </div>
-      
-      <div style="background-color: #fef3c7; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-        <p style="margin: 0; font-size: 14px; color: #92400e;">
-          📧 <strong>Simulation PDF en cours d'envoi</strong> - Vous recevrez votre simulation détaillée au format PDF dans un email séparé sous peu.
-        </p>
-      </div>
-      
-      <p>Cette simulation est calculée sur la base des informations que vous avez fournies. Pour une demande personnalisée ou des questions spécifiques, n'hésitez pas à nous contacter.</p>
-      
-      <div style="background-color: #7a5f32; color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
-        <p style="margin: 0; font-weight: bold;">🎨 InRealArt</p>
-        <p style="margin: 5px 0 0 0; font-size: 14px;">Votre partenaire pour l'art et le patrimoine</p>
-        <p style="margin: 10px 0 0 0; font-size: 14px;">
-          📧 <a href="mailto:teaminrealart@gmail.com" style="color: white; text-decoration: underline;">teaminrealart@gmail.com</a>
-        </p>
-      </div>
-    </div>
-  `;
+  return emailLayout({
+    title: 'Nouvelle simulation',
+    accent: 'Patrimoine & Art',
+    sections: [
+      {
+        title: 'Informations du prospect',
+        content: emailRows([
+          ['Nom', `${escapeHtml(personalInfo.firstName)} ${escapeHtml(personalInfo.lastName)}`],
+          ['Email', emailLink(escapeHtml(personalInfo.email))],
+          ['Téléphone', escapeHtml(personalInfo.phone)],
+        ]),
+      },
+      {
+        title: 'Profil patrimonial',
+        content: emailRows([
+          ['Profil', escapeHtml(results.profil)],
+          ['Objectif', escapeHtml(results.objectif)],
+          ['Fourchette art', `${recommendation.minArt} % - ${recommendation.maxArt} %`],
+        ]),
+      },
+    ],
+    closing: emailHighlight('Allocation art recommandée', `${recommendation.artMoyenne} %`),
+    footer: 'Ce message est généré automatiquement depuis le simulateur patrimoine & art.',
+  })
 }
 
 // Load font function (async)
@@ -287,7 +270,7 @@ export async function POST(request: Request) {
       pdfBuffer = await generateHeritageArtPDF(results, formData)
       
       // Send email with PDF attachment
-      const emailTemplate = createHeritageArtUserEmailTemplate(formData, results)
+      const emailTemplate = createHeritageArtUserEmailTemplate(results)
       
       // Create PDF attachment
       const pdfAttachment = {
@@ -303,15 +286,7 @@ export async function POST(request: Request) {
       )
 
       // Send notification to company
-      const companyTemplate = `
-        <h2>🎨 Nouvelle simulation patrimoine & art</h2>
-        <p><strong>Nom :</strong> ${escapeHtml(personalInfo.firstName)} ${escapeHtml(personalInfo.lastName)}</p>
-        <p><strong>Email :</strong> ${escapeHtml(personalInfo.email)}</p>
-        <p><strong>Téléphone :</strong> ${escapeHtml(personalInfo.phone)}</p>
-        <p><strong>Profil :</strong> ${results.profil}</p>
-        <p><strong>Objectif :</strong> ${results.objectif}</p>
-        <p><strong>Allocation art recommandée :</strong> ${results.recommendation.artMoyenne}% (${results.recommendation.minArt}%-${results.recommendation.maxArt}%)</p>
-      `
+      const companyTemplate = createHeritageArtAdminEmailTemplate(results)
 
       await sendEmailViaBrevo(
         'teaminrealart@gmail.com',
@@ -328,7 +303,7 @@ export async function POST(request: Request) {
       console.error('PDF generation failed:', pdfError)
       
       // Fallback: send detailed email without PDF
-      fallbackTemplate = createHeritageArtFallbackEmailTemplate(formData, results)
+      fallbackTemplate = createHeritageArtUserEmailTemplate(results, false)
       
       await sendEmailViaBrevo(
         formData.email,
