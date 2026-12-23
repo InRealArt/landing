@@ -1,33 +1,31 @@
 'use client'
 
 import Script from 'next/script'
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 interface GoogleTagProps {
   GTM_ID: string
 }
 
-export default function GoogleTag({ GTM_ID }: GoogleTagProps) {
-  const [consent, setConsent] = useState<string | null>(null)
+const subscribe = () => () => {}
 
-  // Set the consent value from localStorage after the client loads
-  // Avoiding potential errors caused by server-side rendering (selon l'article Medium)
-  useEffect(() => {
-    const cookieConsent = localStorage.getItem('InRealArtCookieConsent')
-    const cookiePreferences = localStorage.getItem('InRealArtCookiePreferences')
-    
-    if (cookieConsent === 'true' && cookiePreferences) {
-      try {
-        const preferences = JSON.parse(cookiePreferences)
-        setConsent(preferences.analytics ? 'granted' : 'denied')
-      } catch (error) {
-        console.error('Erreur parsing cookiePreferences:', error)
-        setConsent('denied')
-      }
-    } else {
-      setConsent('denied')
-    }
-  }, [GTM_ID])
+function readConsent(): 'granted' | 'denied' {
+  const cookieConsent = localStorage.getItem('InRealArtCookieConsent')
+  const cookiePreferences = localStorage.getItem('InRealArtCookiePreferences')
+
+  if (cookieConsent !== 'true' || !cookiePreferences) return 'denied'
+
+  try {
+    return JSON.parse(cookiePreferences).analytics ? 'granted' : 'denied'
+  } catch (error) {
+    console.error('Erreur parsing cookiePreferences:', error)
+    return 'denied'
+  }
+}
+
+export default function GoogleTag({ GTM_ID }: GoogleTagProps) {
+  // null au rendu serveur et pendant l'hydratation : rien n'est rendu tant que le choix n'est pas lu
+  const consent = useSyncExternalStore(subscribe, readConsent, () => null)
 
   // The key principle from Medium article: don't render until client-side consent is determined
   if (consent === null) return null

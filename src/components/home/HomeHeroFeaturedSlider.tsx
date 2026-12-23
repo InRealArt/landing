@@ -176,9 +176,14 @@ export default function HomeHeroFeaturedSlider({
   const firstSlideKey = slides[0]?.key
   const [activeKey, setActiveKey] = useState<FeaturedSlideKey | undefined>(firstSlideKey)
 
+  const [previousFirstKey, setPreviousFirstKey] = useState(firstSlideKey)
+  if (previousFirstKey !== firstSlideKey) {
+    setPreviousFirstKey(firstSlideKey)
+    if (firstSlideKey) setActiveKey(firstSlideKey)
+  }
+
   useEffect(() => {
     if (firstSlideKey) {
-      setActiveKey(firstSlideKey)
       onActiveSlideChange?.(firstSlideKey)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

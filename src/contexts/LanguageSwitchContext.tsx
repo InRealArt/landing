@@ -81,7 +81,9 @@ export function useLanguageSwitchOverride(handler: LanguageSwitchHandler) {
     // Garde le handler courant dans une ref pour ne pas réenregistrer
     // la surcharge à chaque rendu si l'appelant passe une closure inline.
     const handlerRef = useRef(handler)
-    handlerRef.current = handler
+    useEffect(() => {
+        handlerRef.current = handler
+    })
 
     useEffect(() => {
         if (!context) return

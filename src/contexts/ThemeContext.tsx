@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useSyncExternalStore, ReactNode } from 'react'
 
 type Theme = 'dark' | 'light'
 
@@ -24,29 +24,36 @@ interface ThemeProviderProps {
   children: ReactNode
 }
 
-export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>('light')
+const listeners = new Set<() => void>()
 
-  // Initialize theme on mount
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+function readTheme(): Theme {
+  return localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'
+}
+
+function applyTheme(theme: Theme) {
+  document.documentElement.setAttribute('data-theme', theme)
+  localStorage.setItem('theme', theme)
+}
+
+export function ThemeProvider({ children }: ThemeProviderProps) {
+  // 'light' au rendu serveur et pendant l'hydratation, puis le choix enregistré
+  const theme = useSyncExternalStore(subscribe, readTheme, (): Theme => 'light')
+
+  // Applique le thème enregistré (clair par défaut) au montage
   useEffect(() => {
-    // Check localStorage first
-    const savedTheme = localStorage.getItem('theme')
-    if (savedTheme === 'dark' || savedTheme === 'light') {
-      setTheme(savedTheme)
-      document.documentElement.setAttribute('data-theme', savedTheme)
-    } else {
-      // Default to light mode and set it
-      setTheme('light')
-      document.documentElement.setAttribute('data-theme', 'light')
-      localStorage.setItem('theme', 'light')
-    }
+    applyTheme(readTheme())
   }, [])
 
-  // Update theme when it changes
   const handleSetTheme = (newTheme: Theme) => {
-    setTheme(newTheme)
-    document.documentElement.setAttribute('data-theme', newTheme)
-    localStorage.setItem('theme', newTheme)
+    applyTheme(newTheme)
+    listeners.forEach(listener => listener())
   }
 
   const toggleTheme = () => {

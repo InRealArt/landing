@@ -1,5 +1,6 @@
 'use client';
 
+import { useIsClient } from '@/hooks/useIsClient'
 import { useState, useEffect } from 'react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { debugAnalytics } from '@/utils/analyticsDebug';
@@ -77,21 +78,18 @@ const GDPRConsentBanner = () => {
   // Utiliser le hook GTM pour la gestion du consentement
   useGTMConsent(state.hasConsent !== null ? state.preferences : null);
 
-  // Vérifier le consentement existant au chargement avec timing optimisé
-  useEffect(() => {
+  // Reprend le choix enregistré, une fois côté client
+  const isClient = useIsClient();
+  const [isRestored, setIsRestored] = useState(false);
+  if (isClient && !isRestored) {
+    setIsRestored(true);
     const savedConsent = localStorage.getItem('InRealArtCookieConsent');
     const savedPreferences = localStorage.getItem('InRealArtCookiePreferences');
-    
+
     if (savedConsent === 'true' && savedPreferences) {
       try {
         const preferences = JSON.parse(savedPreferences);
-        setState(prev => ({
-          ...prev,
-          hasConsent: true,
-          preferences,
-          showBanner: false
-        }));
-        console.log('🔄 Préférences de consentement chargées:', preferences);
+        setState(prev => ({ ...prev, hasConsent: true, preferences, showBanner: false }));
       } catch (error) {
         console.error('Erreur lors du parsing des préférences:', error);
         // En cas d'erreur, afficher la bannière
@@ -104,21 +102,19 @@ const GDPRConsentBanner = () => {
         showBanner: false,
         preferences: { necessary: true, analytics: false, marketing: false, functionality: false }
       }));
-    } else {
-      // STRATEGY: Délai stratégique pour montrer la bannière après engagement
-      setTimeout(() => {
-        setState(prev => ({
-          ...prev,
-          showBanner: true,
-          preferences: {
-            necessary: true,
-            analytics: true,
-            marketing: true,
-            functionality: true
-          }
-        }));
-      }, 3000); // Apparaît après 3 secondes d'engagement
     }
+  }
+
+  // Sans choix enregistré, la bannière apparaît après 3 secondes
+  useEffect(() => {
+    const savedConsent = localStorage.getItem('InRealArtCookieConsent');
+    const savedPreferences = localStorage.getItem('InRealArtCookiePreferences');
+    if (savedConsent === 'false' || (savedConsent === 'true' && savedPreferences)) return;
+
+    const timer = setTimeout(() => {
+      setState(prev => ({ ...prev, showBanner: true }));
+    }, 3000);
+    return () => clearTimeout(timer);
   }, []);
 
   // Gérer l'acceptation de tous les cookies
@@ -224,7 +220,7 @@ const GDPRConsentBanner = () => {
       {/* Bannière principale - Style InRealArt Gallery */}
       {state.showBanner && (
         <div className="fixed bottom-0 left-0 right-0 bg-[var(--canvas-bg)] text-ink-black z-50 border-t border-border-light">
-          <div className="max-w-screen-2xl mx-auto px-10 py-8">
+          <div className="max-w-screen-2xl mx-auto px-6 sm:px-10 py-8">
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="flex-1">
                 <span className="section-number mb-4 block">
@@ -264,16 +260,16 @@ const GDPRConsentBanner = () => {
                 </button>
               </div>
               
-              <div className="flex gap-4">
+              <div className="flex w-full gap-3 sm:w-auto sm:gap-4">
                 <button
                   onClick={handleRejectAll}
-                  className="btn-cta"
+                  className="btn-cta flex-1 max-sm:!px-3"
                 >
                   {t('cookieConsent.rejectAll')}
                 </button>
                 <button
                   onClick={handleAcceptAll}
-                  className="btn-cta"
+                  className="btn-cta flex-1 max-sm:!px-3"
                 >
                   {t('cookieConsent.acceptAll')}
                 </button>

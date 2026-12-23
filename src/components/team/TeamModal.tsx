@@ -65,9 +65,11 @@ export default function TeamModal({ isOpen, onClose, member }: TeamModalProps) {
   const { t } = useTranslation()
   const [isVisible, setIsVisible] = useState(false)
 
+  // Monté dès l'ouverture ; démonté après l'animation de fermeture
+  if (isOpen && !isVisible) setIsVisible(true)
+
   useEffect(() => {
     if (isOpen) {
-      setIsVisible(true)
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = 'unset'

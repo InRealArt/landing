@@ -1,5 +1,6 @@
 'use client'
 
+import { useIsClient } from '@/hooks/useIsClient'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
@@ -38,18 +39,20 @@ function pickRandom<T>(arr: T[], n: number): T[] {
   return shuffled.slice(0, n)
 }
 
+const NONE: never[] = []
+
 export default function AgenceTestimonials({ t, artists }: Props) {
   const sectionRef = useRef<HTMLElement>(null)
   const headerRef = useRef<HTMLDivElement>(null)
   const cardsRef = useRef<HTMLDivElement>(null)
-  const [selected, setSelected] = useState<{ artist: UgcTopArtistData; testimonial: typeof TESTIMONIALS[0] }[]>([])
+  const isClient = useIsClient()
 
-  // Pick random artists once on mount
-  useEffect(() => {
-    if (!artists.length) return
+  // Tirage au hasard, affiché après le montage (sinon écart serveur / client)
+  const [picked] = useState(() => {
     const pool = artists.map((a, i) => ({ artist: a, testimonial: TESTIMONIALS[i % TESTIMONIALS.length] }))
-    setSelected(pickRandom(pool, Math.min(3, pool.length)))
-  }, [artists])
+    return pickRandom(pool, Math.min(3, pool.length))
+  })
+  const selected = isClient ? picked : NONE
 
   useEffect(() => {
     if (!selected.length) return
@@ -133,7 +136,7 @@ export default function AgenceTestimonials({ t, artists }: Props) {
                   aria-hidden="true"
                   style={{ fontFamily: 'var(--font-cormorant)', fontSize: 'clamp(44px, 8vw, 80px)', lineHeight: 0.7 }}
                 >
-                  "
+                  &quot;
                 </span>
 
                 {/* Quote */}

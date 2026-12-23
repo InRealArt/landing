@@ -36,25 +36,26 @@ export function useCloudStorageImage(rawSrc: string): UseCloudStorageImageReturn
   // stable without being recreated on every render.
   const cleanSrcRef = useRef(resolveImageSrc(rawSrc))
 
-  const [src, setSrc] = useState(() => cleanSrcRef.current)
+  const [src, setSrc] = useState(() => resolveImageSrc(rawSrc))
   const [status, setStatus] = useState<ImageStatus>('loading')
   const retryCount = useRef(0)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Bug fix 2: when rawSrc changes (e.g. slot reuse), reset state to match.
-  const prevRawSrc = useRef(rawSrc)
+  const [previousRawSrc, setPreviousRawSrc] = useState(rawSrc)
+  if (previousRawSrc !== rawSrc) {
+    setPreviousRawSrc(rawSrc)
+    setSrc(resolveImageSrc(rawSrc))
+    setStatus('loading')
+  }
+
   useEffect(() => {
-    if (rawSrc === prevRawSrc.current) return
-    prevRawSrc.current = rawSrc
-    const next = resolveImageSrc(rawSrc)
-    cleanSrcRef.current = next
+    cleanSrcRef.current = resolveImageSrc(rawSrc)
     retryCount.current = 0
     if (timerRef.current) {
       clearTimeout(timerRef.current)
       timerRef.current = null
     }
-    setSrc(next)
-    setStatus('loading')
   }, [rawSrc])
 
   // Bug fix 3: clear pending retry timer on unmount.

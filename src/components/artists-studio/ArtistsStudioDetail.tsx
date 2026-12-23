@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArtistStudio } from '@/types/artistsStudio'
 import Image from 'next/image'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -16,9 +16,12 @@ export default function ArtistsStudioDetail({ artist, onClose }: Props) {
   const { t } = useTranslation()
   const [bioExpanded, setBioExpanded] = useState(false)
 
-  useEffect(() => {
+  // Replie la biographie quand on change d'artiste
+  const [shownId, setShownId] = useState(artist?.id)
+  if (shownId !== artist?.id) {
+    setShownId(artist?.id)
     setBioExpanded(false)
-  }, [artist?.id])
+  }
 
   if (!artist) {
     return (

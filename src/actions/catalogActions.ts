@@ -34,7 +34,7 @@ function getCatalogMessage(key: string, language: string = 'fr'): string {
     const translations = language.toLowerCase() === 'en' ? enTranslations : frTranslations
 
     // Accéder aux messages de traduction de manière sécurisée
-    const presaleMessages = (translations as any).presale?.messages
+    const presaleMessages = translations.presale?.intro?.messages as Record<string, string> | undefined
     const message = presaleMessages?.[key]
 
     return message || presaleMessages?.internalError || 'Une erreur interne s\'est produite.'
@@ -61,17 +61,10 @@ export async function downloadCatalog(formData: FormData): Promise<CatalogDownlo
             // Traduire les erreurs de validation
             const translatedErrors: any = {}
             if (validatedFields.error.flatten().fieldErrors.email) {
-                // Utiliser la clé de traduction pour l'erreur d'email
-                const emailErrorKey = validatedFields.error.flatten().fieldErrors.email?.[0]
-                if (emailErrorKey === 'emailInvalid') {
-                    const translations = rawData.language.toLowerCase() === 'en' ? enTranslations : frTranslations
-                    const presaleForm = (translations as any).presale?.form
-                    translatedErrors.email = [presaleForm?.emailInvalid || 'Invalid email address']
-                } else {
-                    const translations = rawData.language.toLowerCase() === 'en' ? enTranslations : frTranslations
-                    const presaleForm = (translations as any).presale?.form
-                    translatedErrors.email = [presaleForm?.emailInvalid || 'Invalid email address']
-                }
+                // Message traduit pour l'e-mail invalide
+                const translations = rawData.language.toLowerCase() === 'en' ? enTranslations : frTranslations
+                const presaleForm = translations.presale?.intro?.form
+                translatedErrors.email = [presaleForm?.emailInvalid || 'Invalid email address']
             }
 
             return {

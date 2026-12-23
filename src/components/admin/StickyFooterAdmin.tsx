@@ -40,7 +40,10 @@ export default function StickyFooterAdmin() {
   const [formData, setFormData] = useState<StickyFooterFormData>(initialFormData)
 
   useEffect(() => {
-    loadStickyFooters()
+    getAllStickyFooters()
+      .then(setStickyFooters)
+      .catch(error => console.error('Erreur lors du chargement des sticky footers:', error))
+      .finally(() => setIsLoading(false))
   }, [])
 
   const loadStickyFooters = async () => {

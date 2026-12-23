@@ -68,11 +68,18 @@ export default function Combobox({
         searchRef.current?.focus()
       })
       return () => cancelAnimationFrame(raf)
-    } else {
+    }
+  }, [open])
+
+  // Vide la recherche à la fermeture
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (!open) {
       setQuery('')
       setActiveIndex(-1)
     }
-  }, [open])
+  }
 
   // Scroll active item into view
   useEffect(() => {

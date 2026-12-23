@@ -1,11 +1,11 @@
 'use client';
+import { useIsClient } from '@/hooks/useIsClient'
 import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import 'swiper/css/autoplay';
 import { Autoplay, Pagination } from 'swiper/modules';
-import { useEffect, useState } from 'react';
 
 import ArtworkCard from "../common/cards/ArtworkCard";
 import TeamCard from '../common/cards/TeamCard';
@@ -34,12 +34,7 @@ const Slider = ({ context, items, isReverse, additionnalClassName, onItemClick }
   additionnalClassName?: string,
   onItemClick?: (slug: string) => void
 }) => {
-  const [mounted, setMounted] = useState(false);
-
-  // Assurer que le composant est monté côté client
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient()
 
   const renderCard = ({ infos }: { infos: ArtworkCardInfos | TeamCardInfos }) => {
     const handleClick = () => {

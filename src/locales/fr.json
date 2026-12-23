@@ -979,7 +979,9 @@
     },
     "page": {
       "title": "FAQ",
-      "description": "Retrouvez ici toute les FAQ pour vous donner ce dont vous avez besoin de savoir concernant notre plateforme, son fonctionnement et ce qu'elle peut vous offrir"
+      "description": "Retrouvez ici toute les FAQ pour vous donner ce dont vous avez besoin de savoir concernant notre plateforme, son fonctionnement et ce qu'elle peut vous offrir",
+      "heading": "Questions",
+      "headingAccent": "fréquentes"
     }
   },
   "roadmap": {

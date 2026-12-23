@@ -1,5 +1,6 @@
 'use client'
 
+import { useIsClient } from '@/hooks/useIsClient'
 import { X } from 'lucide-react'
 import { useEffect, useState, useTransition } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
@@ -21,12 +22,7 @@ export default function NewsletterModal() {
   const { executeRecaptcha } = useLazyRecaptcha({ preloadOnInteraction: true, interactionTarget: 'form' })
   const [email, setEmail] = useState('')
   const [isPending, startTransition] = useTransition()
-  const [isMounted, setIsMounted] = useState(false)
-
-  // Éviter les problèmes d'hydratation
-  useEffect(() => {
-    setIsMounted(true)
-  }, [])
+  const isMounted = useIsClient()
 
   // Wrapper pour la server action compatible avec les bonnes pratiques
   const handleSubmit = async (formData: FormData) => {

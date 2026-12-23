@@ -4,8 +4,8 @@ const CompaniesFAQ = () => {
   return (
     <PageFAQ 
       pageName="usecaseCompanies"
-      titleKey="usecase.items.fractionate.faq.title"
-      descriptionKey="usecase.items.fractionate.faq.description"
+      titleKey="usecase.items.companies.faq.title"
+      descriptionKey="usecase.items.companies.faq.description"
     />
   )
 }

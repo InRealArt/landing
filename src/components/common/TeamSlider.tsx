@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useIsClient } from '@/hooks/useIsClient'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay, Pagination, Navigation } from 'swiper/modules'
 import TeamCard from '@/components/common/cards/TeamCard'
@@ -23,12 +23,7 @@ interface TeamSliderProps {
 }
 
 export default function TeamSlider({ members }: TeamSliderProps) {
-  const [mounted, setMounted] = useState(false)
-
-  // Assurer que le composant est monté côté client
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const mounted = useIsClient()
 
   if (members.length === 0) {
     return null

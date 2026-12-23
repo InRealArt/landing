@@ -22,7 +22,7 @@ export default function ArtworkPageClient({ artwork, artist, relatedArtworks }: 
   const { t, language } = useTranslation()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
-  const [sanitizedDescription, setSanitizedDescription] = useState('')
+  const [sanitized, setSanitized] = useState('')
 
   const lang = language.toLowerCase()
 
@@ -32,13 +32,14 @@ export default function ArtworkPageClient({ artwork, artist, relatedArtworks }: 
 
   // DOMPurify sanitization — client-only, cancellable, re-runs when language changes
   useEffect(() => {
-    if (!rawDescription) { setSanitizedDescription(''); return }
+    if (!rawDescription) return
     let cancelled = false
     import('dompurify').then(({ default: DOMPurify }) => {
-      if (!cancelled) setSanitizedDescription(DOMPurify.sanitize(rawDescription))
+      if (!cancelled) setSanitized(DOMPurify.sanitize(rawDescription))
     })
     return () => { cancelled = true }
   }, [rawDescription])
+  const sanitizedDescription = rawDescription ? sanitized : ''
 
   const artworkImages = useMemo(() => {
     const images: string[] = [getImageUrl(artwork.imageUrl) ?? artwork.imageUrl]

@@ -44,7 +44,7 @@ export default function ArtworkSlide({ item }: Props) {
           href="#"
           className="inline-block mt-auto px-4 py-2 bg-gold-accent text-backgroundColor font-medium text-xs montserrat hover:bg-opacity-90 transition-all"
         >
-          Voir l'œuvre
+          Voir l&apos;œuvre
         </a>
       </div>
     </article>

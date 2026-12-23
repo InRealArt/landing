@@ -1,9 +1,8 @@
 'use client'
 
+import { useIsClient } from '@/hooks/useIsClient'
 import { createContext, useContext, useCallback, useEffect, useState } from 'react'
 import { 
-  isUserNotInterested, 
-  hasPopupBeenShown, 
   markUserAsNotInterested, 
   markPopupAsShown, 
   resetNewsletterConditions,
@@ -59,44 +58,24 @@ export function NewsletterProvider({
   const [isInitialized, setIsInitialized] = useState(false)
 
   // Initialisation côté client uniquement pour éviter les problèmes d'hydratation
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    
-    const checkConditions = () => {
-      const notInterested = isUserNotInterested()
-      const popupShown = hasPopupBeenShown()
-      const canShowPopup = shouldShowPopup()
-      
-      console.log('🔍 Newsletter conditions:', {
-        notInterested,
-        popupShown,
-        canShowPopup,
-        disabled,
-        delayInSeconds
-      })
-      
-      // Si l'utilisateur n'est pas intéressé OU a déjà vu la popup OU est désactivé
-      if (!canShowPopup || disabled) {
-        console.log('❌ Newsletter timer désactivé')
-        setIsTimerActive(false)
-        setHasTriggered(true)
-        return
-      }
-      
-      // Sinon, on active le timer
-      console.log('✅ Newsletter timer activé pour', delayInSeconds, 'secondes')
-      setIsTimerActive(true)
-      setHasTriggered(false)
-    }
-    
-    checkConditions()
+  const isClient = useIsClient()
+  const settings = `${delayInSeconds}:${disabled}`
+  const [initializedFor, setInitializedFor] = useState<string | null>(null)
+  if (isClient && initializedFor !== settings) {
+    setInitializedFor(settings)
+    // Pas de minuteur si l'utilisateur n'est pas intéressé, a déjà vu la popup, ou si elle est désactivée
+    const canStart = shouldShowPopup() && !disabled
+    setIsTimerActive(canStart)
+    setHasTriggered(!canStart)
     setIsInitialized(true)
-    
-    // Activer le mode debug en développement
+  }
+
+  // Activer le mode debug en développement
+  useEffect(() => {
     if (process.env.NODE_ENV === 'development') {
       enableNewsletterPopupDebug()
     }
-  }, [delayInSeconds, disabled])
+  }, [])
 
   // Gestion du timer de session
   useEffect(() => {

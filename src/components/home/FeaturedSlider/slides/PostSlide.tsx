@@ -39,7 +39,7 @@ export default function PostSlide({ item }: Props) {
           href={`/media/${item.slug}`}
           className="inline-block mt-auto px-4 py-2 bg-gold-accent text-backgroundColor font-medium text-xs montserrat hover:bg-opacity-90 transition-all"
         >
-          Lire l'article
+          Lire l&apos;article
         </a>
       </div>
     </article>

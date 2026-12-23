@@ -102,14 +102,9 @@ export const useImageCache = (src: string) => {
         if (src) {
             // Vérifier si l'image est en cache
             const img = new Image()
+            img.onload = () => setIsCached(true)
+            img.onerror = () => setIsCached(false)
             img.src = src
-
-            if (img.complete) {
-                setIsCached(true)
-            } else {
-                img.onload = () => setIsCached(true)
-                img.onerror = () => setIsCached(false)
-            }
         }
     }, [src])
 

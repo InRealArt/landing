@@ -1,5 +1,6 @@
 'use client'
 
+import { useIsClient } from '@/hooks/useIsClient'
 import { useState, useEffect } from 'react'
 import { X, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
@@ -171,12 +172,11 @@ function StickyFooterBanner({
 }
 
 export function useStickyFooter() {
-  const [closedFooters, setClosedFooters] = useState<number[]>([])
-
-  useEffect(() => {
-    const stored = localStorage.getItem('closedInRealArtStickyFooters')
-    if (stored) setClosedFooters(JSON.parse(stored))
-  }, [])
+  const isClient = useIsClient()
+  // null tant que l'utilisateur n'a rien fermé pendant cette visite : on lit alors le stockage
+  const [updated, setClosedFooters] = useState<number[] | null>(null)
+  const closedFooters: number[] =
+    updated ?? (isClient ? JSON.parse(localStorage.getItem('closedInRealArtStickyFooters') || '[]') : [])
 
   const isClosed = (id: number) => closedFooters.includes(id)
 

@@ -40,27 +40,21 @@ export default function ArtSalonForm({ onCalculate, salonId, salonName }: ArtSal
     professionalSupport: false,
   });
 
-  const [showAccommodationComfort, setShowAccommodationComfort] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+    const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Handle salon change to update available formulas
-  useEffect(() => {
-    if (formData.salonId) {
-      const availableFormulas = getAvailableFormulas(formData.salonId);
-      if (!availableFormulas.includes(formData.formula)) {
-        setFormData(prev => ({ ...prev, formula: availableFormulas[0] }));
-      }
+  // Le salon choisi limite les formules proposées
+  if (formData.salonId) {
+    const availableFormulas = getAvailableFormulas(formData.salonId);
+    if (availableFormulas.length > 0 && !availableFormulas.includes(formData.formula)) {
+      setFormData(prev => ({ ...prev, formula: availableFormulas[0] }));
     }
-  }, [formData.salonId, formData.formula]);
+  }
 
-  // Show/hide accommodation comfort based on days
-  useEffect(() => {
-    setShowAccommodationComfort(formData.days > 1);
-    // Reset accommodation comfort when days <= 1
-    if (formData.days <= 1) {
-      setFormData(prev => ({ ...prev, accommodationComfort: '' }));
-    }
-  }, [formData.days]);
+  // Le confort d'hébergement ne concerne que les séjours de plus d'un jour
+  const showAccommodationComfort = formData.days > 1;
+  if (formData.days <= 1 && formData.accommodationComfort !== '') {
+    setFormData(prev => ({ ...prev, accommodationComfort: '' }));
+  }
 
   const handleInputChange = (field: keyof ArtSalonInputs) => (value: string | number | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));

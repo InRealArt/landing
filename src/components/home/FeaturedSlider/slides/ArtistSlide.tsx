@@ -40,7 +40,7 @@ export default function ArtistSlide({ item }: Props) {
           href={`/artists/${item.slug}`}
           className="inline-block mt-auto px-4 py-2 bg-gold-accent text-backgroundColor font-medium text-xs montserrat hover:bg-opacity-90 transition-all"
         >
-          Découvrir l'artiste
+          Découvrir l&apos;artiste
         </a>
       </div>
     </article>

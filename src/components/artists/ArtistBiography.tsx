@@ -1,5 +1,6 @@
 'use client'
 
+import { useIsClient } from '@/hooks/useIsClient'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { formatTextWithLineBreaksJSX } from '@/utils/functions'
@@ -112,21 +113,16 @@ function BiographyEntry({
 
 export default function ArtistBiography({ artist }: ArtistBiographyProps) {
   const { t } = useTranslation()
-  const [randomImage, setRandomImage] = useState<string>('')
+  const isClient = useIsClient()
+  const [fallbackImage] = useState(
+    () => `/images/artistBiography/artist_biography_${Math.floor(Math.random() * 5) + 1}.webp`
+  )
+  const randomImage = artist.imageArtistStudio || (isClient ? fallbackImage : '')
   const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({})
 
   const sectionRef = useRef<HTMLElement>(null)
   const leftPanelRef = useRef<HTMLDivElement>(null)
   const entriesRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (artist.imageArtistStudio) {
-      setRandomImage(artist.imageArtistStudio)
-    } else {
-      const imageNumber = Math.floor(Math.random() * 5) + 1
-      setRandomImage(`/images/artistBiography/artist_biography_${imageNumber}.webp`)
-    }
-  }, [artist.imageArtistStudio])
 
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

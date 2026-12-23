@@ -3,13 +3,16 @@ import { getPresaleArtworks } from '@/actions/presaleArtworkActions'
 import ArtworkSliderSkeleton from './ArtworkSliderSkeleton'
 import ArtworkSliderClientWrapper from './ArtworkSliderClientWrapper'
 
+// Hors du composant : le tirage a lieu une fois par requête, côté serveur
+function pickAtRandom<T>(items: T[], count: number): T[] {
+  return [...items].sort(() => 0.5 - Math.random()).slice(0, count)
+}
+
 async function ArtworkSliderContent() {
   const artworks = await getPresaleArtworks()
 
   // Sélectionner aléatoirement 20 artworks maximum côté serveur
-  const randomArtworks = artworks.length > 20
-    ? [...artworks].sort(() => 0.5 - Math.random()).slice(0, 20)
-    : artworks
+  const randomArtworks = artworks.length > 20 ? pickAtRandom(artworks, 20) : artworks
 
   const formattedArtworks = randomArtworks.map(artwork => ({
     id: artwork.id,

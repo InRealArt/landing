@@ -1007,7 +1007,9 @@
     },
     "page": {
       "title": "FAQ",
-      "description": "Find here all the FAQs to give you what you need to know about our platform, how it works and what it can offer you"
+      "description": "Find here all the FAQs to give you what you need to know about our platform, how it works and what it can offer you",
+      "heading": "Frequently asked",
+      "headingAccent": "questions"
     }
   },
   "roadmap": {

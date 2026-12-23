@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useIsClient } from '@/hooks/useIsClient'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay, Pagination, Navigation } from 'swiper/modules'
 import ArtworkCard from '@/components/common/cards/ArtworkCard'
@@ -29,11 +29,7 @@ const LOOP_MIN_SLIDES = 8
 
 export default function ArtistArtworkCarousel({ artistName, artworks }: ArtistArtworkCarouselProps) {
   const { t } = useTranslation()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const mounted = useIsClient()
 
   if (artworks.length === 0) return null
   if (!mounted) return <div className="h-40" />

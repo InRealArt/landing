@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import { ArtistStudio } from '@/types/artistsStudio'
@@ -139,12 +140,12 @@ export default function ArtistsStudioPageClient({ artists }: Props) {
               </svg>
               {t('artistsStudio.cta.joinCta')}
             </button>
-            <a
+            <Link
               href="/artists"
               className="w-full sm:w-auto border border-borderColor hover:border-gold-accent text-center px-8 py-4 font-unbounded font-semibold uppercase tracking-wider text-xs transition-colors text-textColor block"
             >
               {t('artistsStudio.cta.artistsCta')}
-            </a>
+            </Link>
           </div>
 
           {/* Background blobs */}

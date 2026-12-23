@@ -12,7 +12,7 @@ interface FaqClientProps {
 
 export default function FaqClient({ initialData }: FaqClientProps) {
   const { t, language } = useTranslation();
-  const [activeTab, setActiveTab] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   // Traduire les headers
@@ -21,6 +21,9 @@ export default function FaqClient({ initialData }: FaqClientProps) {
       header.translations[language.toLowerCase()] || header.name
     );
   }, [initialData.headers, language]);
+
+  // On retient la position de l'onglet : son libellé change avec la langue
+  const activeTab = faqTabs[selectedIndex] ?? faqTabs[0] ?? "";
 
   // Traduire les items et filtrer par catégorie active
   const filteredItems = useMemo(() => {
@@ -48,20 +51,16 @@ export default function FaqClient({ initialData }: FaqClientProps) {
     return translatedItems.filter(item => item.category === activeTab);
   }, [initialData, language, activeTab]);
 
-  useEffect(() => {
-    if (faqTabs.length > 0 && !activeTab) {
-      setActiveTab(faqTabs[0]);
-    }
-  }, [faqTabs, activeTab]);
-
   const handleToggle = (index: number) => {
     setOpenIndex(prev => (prev === index ? null : index));
   };
 
-  // Reset open accordion when tab changes
-  useEffect(() => {
+  // Referme l'accordéon quand on change d'onglet
+  const [shownTab, setShownTab] = useState(activeTab);
+  if (shownTab !== activeTab) {
+    setShownTab(activeTab);
     setOpenIndex(null);
-  }, [activeTab]);
+  }
 
   // Re-animate rows on tab change
   useEffect(() => {
@@ -75,7 +74,7 @@ export default function FaqClient({ initialData }: FaqClientProps) {
   }, [activeTab]);
 
   return (
-    <div className="min-h-screen bg-canvas-white">
+    <div className="min-h-screen bg-[var(--canvas-bg)] text-[var(--ink-black)]">
       <FaqAnimations />
 
       {/* ── Hero ── */}
@@ -84,8 +83,8 @@ export default function FaqClient({ initialData }: FaqClientProps) {
           {t('faq.page.title')}
         </p>
         <h1 className="serif text-4xl md:text-5xl leading-none tracking-tight text-ink-black mb-10" data-anim="faq-hero-title">
-          Questions{' '}
-          <em className="italic text-gold-accent not-italic">fréquentes</em>
+          {t('faq.page.heading')}{' '}
+          <em className="italic text-gold-accent not-italic">{t('faq.page.headingAccent')}</em>
         </h1>
         <p className="text-sm uppercase tracking-[0.3em] text-gray-400 max-w-md" data-anim="faq-hero-desc">
           {t('faq.page.description')}
@@ -96,14 +95,14 @@ export default function FaqClient({ initialData }: FaqClientProps) {
       {faqTabs.length > 0 && (
         <section className="max-w-screen-2xl mx-auto px-10 mb-0">
           <div className="flex flex-wrap gap-2 pb-6 border-b border-border-light">
-            {faqTabs.map(tab => (
+            {faqTabs.map((tab, tabIndex) => (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => setSelectedIndex(tabIndex)}
                 className={[
                   'text-xs uppercase tracking-[0.25em] px-5 py-2.5 border transition-colors duration-200',
                   activeTab === tab
-                    ? 'border-ink-black bg-ink-black text-white'
+                    ? 'border-ink-black bg-ink-black text-[var(--canvas-bg)]'
                     : 'border-border-light bg-transparent text-ink-black hover:border-ink-black',
                 ].join(' ')}
               >

@@ -1,48 +1,40 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useMemo, useSyncExternalStore } from 'react';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface CookieTesterProps {
   onDeleteCookies: () => void;
 }
 
+const cookieListeners = new Set<() => void>();
+
+const subscribeToCookies = (onChange: () => void) => {
+  cookieListeners.add(onChange);
+  const interval = setInterval(onChange, 2000);
+  return () => {
+    cookieListeners.delete(onChange);
+    clearInterval(interval);
+  };
+};
+
+const refreshCookies = () => cookieListeners.forEach(listener => listener());
+
+const parseCookies = (cookieString: string): Record<string, string> => {
+  const cookies: Record<string, string> = {};
+  cookieString.split(';').forEach(cookie => {
+    const [name, value] = cookie.trim().split('=');
+    if (name && value) cookies[name] = value;
+  });
+  return cookies;
+};
+
 const CookieTester = ({ onDeleteCookies }: CookieTesterProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [cookies, setCookies] = useState<Record<string, string>>({});
-
-  const refreshCookies = () => {
-    if (typeof window === 'undefined') return;
-    
-    const cookieString = document.cookie;
-    const cookieObj: Record<string, string> = {};
-    
-    if (cookieString) {
-      cookieString.split(';').forEach(cookie => {
-        const [name, value] = cookie.trim().split('=');
-        if (name && value) {
-          cookieObj[name] = value;
-        }
-      });
-    }
-    
-    setCookies(cookieObj);
-    
-    // Forcer un re-render pour mettre à jour l'affichage
-    setCookies({ ...cookieObj });
-  };
-
-  useEffect(() => {
-    refreshCookies();
-    
-    // Rafraîchir les cookies toutes les 2 secondes pour détecter les nouveaux cookies
-    const interval = setInterval(() => {
-      refreshCookies();
-    }, 2000);
-    
-    return () => clearInterval(interval);
-  }, []);
+  // Relu toutes les 2 secondes pour détecter les nouveaux cookies
+  const cookieString = useSyncExternalStore(subscribeToCookies, () => document.cookie, () => '');
+  const cookies = useMemo(() => parseCookies(cookieString), [cookieString]);
 
   const getCookieStatus = () => {
     // Vérifier que nous sommes côté client

@@ -1,19 +1,17 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useIsClient } from '@/hooks/useIsClient'
 import { getRandomSimulatorImage } from '@/utils/randomSimulatorImage'
 
 /**
- * Image de simulateur tirée au hasard une seule fois, après le montage.
- * Tirée pendant le rendu, elle différait entre serveur et client (erreur d'hydratation)
- * et changeait à chaque re-rendu. Vaut `null` tant que le tirage n'est pas fait.
+ * Image de simulateur tirée au hasard une seule fois, affichée après le montage.
+ * Affichée dès le rendu serveur, elle différerait du client (erreur d'hydratation).
+ * Vaut `null` tant que le composant n'est pas monté.
  */
 export function useRandomSimulatorImage(): string | null {
-    const [src, setSrc] = useState<string | null>(null)
+    const isClient = useIsClient()
+    const [src] = useState(getRandomSimulatorImage)
 
-    useEffect(() => {
-        setSrc(getRandomSimulatorImage())
-    }, [])
-
-    return src
+    return isClient ? src : null
 }

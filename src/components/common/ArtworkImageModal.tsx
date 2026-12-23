@@ -26,6 +26,44 @@ export default function ArtworkImageModal({
   const [isAnimating, setIsAnimating] = useState(false)
   const [isImageLoading, setIsImageLoading] = useState(true)
 
+  // Empêcher le scroll du body quand la modale est ouverte
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = 'unset'
+    }
+
+    return () => {
+      document.body.style.overflow = 'unset'
+    }
+  }, [isOpen])
+
+  // Réaffiche le loader quand l'index change (y compris via les miniatures)
+  const [shownIndex, setShownIndex] = useState(currentIndex)
+  if (shownIndex !== currentIndex) {
+    setShownIndex(currentIndex)
+    setIsImageLoading(true)
+  }
+
+  const handlePrevious = () => {
+    if (isAnimating || images.length < 2) return
+    setIsAnimating(true)
+    setIsImageLoading(true)
+    const newIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1
+    onIndexChange(newIndex)
+    setTimeout(() => setIsAnimating(false), 300)
+  }
+
+  const handleNext = () => {
+    if (isAnimating || images.length < 2) return
+    setIsAnimating(true)
+    setIsImageLoading(true)
+    const newIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1
+    onIndexChange(newIndex)
+    setTimeout(() => setIsAnimating(false), 300)
+  }
+
   // Gestion des touches clavier
   useEffect(() => {
     if (!isOpen) return
@@ -42,43 +80,7 @@ export default function ArtworkImageModal({
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, currentIndex, images.length])
-
-  // Empêcher le scroll du body quand la modale est ouverte
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
-    }
-
-    return () => {
-      document.body.style.overflow = 'unset'
-    }
-  }, [isOpen])
-
-  // Réinitialiser le loader quand l'index change
-  useEffect(() => {
-    setIsImageLoading(true)
-  }, [currentIndex])
-
-  const handlePrevious = () => {
-    if (isAnimating) return
-    setIsAnimating(true)
-    setIsImageLoading(true)
-    const newIndex = currentIndex === 0 ? images.length - 1 : currentIndex - 1
-    onIndexChange(newIndex)
-    setTimeout(() => setIsAnimating(false), 300)
-  }
-
-  const handleNext = () => {
-    if (isAnimating) return
-    setIsAnimating(true)
-    setIsImageLoading(true)
-    const newIndex = currentIndex === images.length - 1 ? 0 : currentIndex + 1
-    onIndexChange(newIndex)
-    setTimeout(() => setIsAnimating(false), 300)
-  }
+  })
 
   const handleImageLoad = () => {
     setIsImageLoading(false)

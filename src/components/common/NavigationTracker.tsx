@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, useRef } from 'react'
+import { createContext, useContext, useState } from 'react'
 import { usePathname } from 'next/navigation'
 
 interface NavigationContextType {
@@ -17,33 +17,14 @@ export const useNavigation = () => useContext(NavigationContext)
 
 const NavigationTracker = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname()
-  const [previousPage, setPreviousPage] = useState<string | null>(null)
-  const [currentPage, setCurrentPage] = useState<string | null>(null)
-  const isFirstRender = useRef(true)
-
-  useEffect(() => {
-    console.log('🔄 NavigationTracker effect:', { 
-      pathname, 
-      currentPage, 
-      previousPage,
-      isFirstRender: isFirstRender.current
-    })
-
-    if (isFirstRender.current) {
-      // Premier rendu
-      setCurrentPage(pathname)
-      isFirstRender.current = false
-      console.log('📝 Premier rendu, page actuelle:', pathname)
-    } else if (currentPage !== pathname) {
-      // Changement de page
-      console.log('🔄 Changement de page:', { 
-        de: currentPage, 
-        vers: pathname 
-      })
-      setPreviousPage(currentPage)
-      setCurrentPage(pathname)
-    }
-  }, [pathname, currentPage, previousPage])
+  const [pages, setPages] = useState<{ current: string | null; previous: string | null }>({
+    current: pathname,
+    previous: null,
+  })
+  if (pages.current !== pathname) {
+    setPages({ current: pathname, previous: pages.current })
+  }
+  const { current: currentPage, previous: previousPage } = pages
 
   const contextValue: NavigationContextType = {
     previousPage,
