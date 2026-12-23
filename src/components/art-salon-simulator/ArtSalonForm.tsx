@@ -16,6 +16,7 @@ import {
 } from '@/utils/artSalonCalculations';
 import { useTranslation } from '@/hooks/useTranslation';
 import { trackSimulatorStart } from '@/utils/gtm';
+import { useLazyRecaptcha } from '@/hooks/useLazyRecaptcha';
 
 interface ArtSalonFormProps {
   onCalculate: (results: ArtSalonResults, formData: { firstName: string, lastName: string, email: string, phone: string }) => void;
@@ -25,6 +26,7 @@ interface ArtSalonFormProps {
 
 export default function ArtSalonForm({ onCalculate, salonId, salonName }: ArtSalonFormProps) {
   const { t } = useTranslation();
+  const { executeRecaptcha } = useLazyRecaptcha({ preloadOnInteraction: true, interactionTarget: 'form' });
   const [formData, setFormData] = useState<ArtSalonInputs>({
     firstName: '',
     lastName: '',
@@ -109,6 +111,8 @@ export default function ArtSalonForm({ onCalculate, salonId, salonName }: ArtSal
 
       // Send company info to admin immediately after calculation
       try {
+        const recaptchaToken = await executeRecaptcha('art_salon_lead');
+        if (!recaptchaToken) throw new Error('reCAPTCHA indisponible');
         await fetch('/api/art-salon-simulator/send-company-info', {
           method: 'POST',
           headers: {
@@ -116,7 +120,8 @@ export default function ArtSalonForm({ onCalculate, salonId, salonName }: ArtSal
           },
           body: JSON.stringify({
             formData: finalFormData,
-            results
+            results,
+            recaptchaToken
           }),
         })
         console.log('✅ Art salon info sent to admin')

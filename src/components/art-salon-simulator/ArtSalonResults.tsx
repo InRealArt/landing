@@ -4,6 +4,7 @@ import { type ArtSalonResults as ArtSalonResultsType, formatPrice } from '@/util
 import { useTranslation } from '@/hooks/useTranslation';
 import { toast } from 'sonner';
 import Button from '@/components/common/Button';
+import { useLazyRecaptcha } from '@/hooks/useLazyRecaptcha';
 import TabNavigation, { TabItem } from '@/components/common/TabNavigation';
 
 interface ArtSalonResultsProps {
@@ -20,6 +21,7 @@ type ResultsTab = 'summary' | 'breakdown';
 
 export default function ArtSalonResults({ results, formData }: ArtSalonResultsProps) {
   const { t } = useTranslation();
+  const { executeRecaptcha } = useLazyRecaptcha({ preloadOnInteraction: false });
   const [activeTab, setActiveTab] = useState<ResultsTab>('summary');
   const [isSendingPDF, setIsSendingPDF] = useState(false);
 
@@ -31,6 +33,8 @@ export default function ArtSalonResults({ results, formData }: ArtSalonResultsPr
 
     setIsSendingPDF(true);
     try {
+      const recaptchaToken = await executeRecaptcha('art_salon_pdf');
+      if (!recaptchaToken) throw new Error('reCAPTCHA indisponible');
       const response = await fetch('/api/art-salon-simulator/send-pdf', {
         method: 'POST',
         headers: {
@@ -38,7 +42,8 @@ export default function ArtSalonResults({ results, formData }: ArtSalonResultsPr
         },
         body: JSON.stringify({
           formData,
-          results
+          results,
+          recaptchaToken
         }),
       });
 

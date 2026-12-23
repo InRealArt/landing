@@ -11,6 +11,7 @@ import {
   validateStep,
   StepErrors,
 } from './ArtistApplicationShared'
+import { useLazyRecaptcha } from '@/hooks/useLazyRecaptcha'
 import ArtistApplicationStep1 from './ArtistApplicationStep1'
 import ArtistApplicationStep2 from './ArtistApplicationStep2'
 import ArtistApplicationStep3 from './ArtistApplicationStep3'
@@ -24,6 +25,7 @@ export default function ArtistApplicationForm() {
   // ─── Form state ────────────────────────────────────────────────────────────
   const [form, setForm] = useState<FormData>(INITIAL_FORM)
   const [currentStep, setCurrentStep] = useState(1)
+  const { executeRecaptcha } = useLazyRecaptcha({ preloadOnInteraction: true, interactionTarget: 'form' })
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -119,10 +121,12 @@ export default function ArtistApplicationForm() {
     })
 
     try {
+      const recaptchaToken = await executeRecaptcha('artist_application')
+      if (!recaptchaToken) throw new Error('reCAPTCHA indisponible')
       const res = await fetch('/api/artist-application', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, recaptchaToken }),
       })
       if (!res.ok) throw new Error('server error')
       setStatus('success')

@@ -6,6 +6,10 @@ export const escapeHtml = (value: string | null | undefined): string =>
   (value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] as string)
 
 // Coordonnées facultatives (IRA-18) : « Non renseigné » plutôt qu'une ligne vide
+/** Échappe toutes les chaînes d'un objet de saisies avant insertion dans un gabarit HTML */
+export const escapeFields = <T extends object>(fields: T): T =>
+    Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, typeof value === 'string' ? escapeHtml(value) : value])) as T
+
 const orNotProvided = (value: string | null | undefined): string => escapeHtml(value?.trim()) || 'Non renseigné'
 
 /** Libellé court du prospect pour un sujet d'e-mail : entreprise, sinon e-mail, sinon téléphone */

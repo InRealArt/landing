@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react'
 import { useTranslation } from '@/hooks/useTranslation'
 import { trackArtistApply } from '@/utils/gtm'
 import { z } from 'zod'
+import { useLazyRecaptcha } from '@/hooks/useLazyRecaptcha'
 
 // ─── Zod schema ──────────────────────────────────────────────────────────────
 
@@ -18,6 +19,7 @@ type FormErrors = Partial<Record<keyof FormState, string>>
 
 export default function GalleriesContactSection() {
   const { t } = useTranslation()
+  const { executeRecaptcha } = useLazyRecaptcha({ preloadOnInteraction: true, interactionTarget: 'form' })
   const fp = 'joinInRealArt.galleries.contactSection.form'
 
   // ─── Form state ────────────────────────────────────────────────────────────
@@ -59,11 +61,11 @@ export default function GalleriesContactSection() {
     const result = galleryContactSchema.safeParse(form)
     if (!result.success) {
       const fieldErrors: FormErrors = {}
-      result.error.errors.forEach((err) => {
+      result.error.issues.forEach((err) => {
         const field = err.path[0] as keyof FormState
         if (!fieldErrors[field]) {
           // Map Zod errors to translatable keys
-          const errorKey = err.code === 'invalid_string' && err.validation === 'email'
+          const errorKey = err.code === 'invalid_format' && err.format === 'email'
             ? 'validationErrors.email.invalid'
             : err.code === 'too_small'
               ? field === 'galleryName'
@@ -99,10 +101,12 @@ export default function GalleriesContactSection() {
     setErrorMessage('')
 
     try {
+      const recaptchaToken = await executeRecaptcha('gallery_contact')
+      if (!recaptchaToken) throw new Error('reCAPTCHA indisponible')
       const res = await fetch('/api/gallery-contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, recaptchaToken }),
       })
       if (!res.ok) throw new Error('server error')
       setStatus('success')

@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { escapeHtml, sendEmailViaBrevo } from '@/utils/emailTemplates'
 import { emailHighlight, emailLayout, emailLink, emailRows } from '@/utils/emailLayout'
-import { ArtSalonInputs, ArtSalonResults } from '@/utils/artSalonCalculations'
+import { z } from 'zod'
+import { verifyRecaptchaToken } from '@/lib/recaptcha'
+import { artSalonRequestSchema } from '@/utils/artSalonSchema'
 
 // Create email template for art salon results
-function createArtSalonAdminEmailTemplate(formData: ArtSalonInputs, results: ArtSalonResults): string {
+function createArtSalonAdminEmailTemplate(results: z.infer<typeof artSalonRequestSchema>['results']): string {
   const { personalInfo, salonDetails, breakdown } = results
 
   // Les valeurs viennent du navigateur : toujours échappées
@@ -52,17 +54,21 @@ function createArtSalonAdminEmailTemplate(formData: ArtSalonInputs, results: Art
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
-    const { formData, results }: {
-      formData: ArtSalonInputs
-      results: ArtSalonResults
-    } = body
+    const parsed = artSalonRequestSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      return NextResponse.json({ success: false, error: 'Invalid request data' }, { status: 400 })
+    }
+    const { formData, results, recaptchaToken } = parsed.data
+
+    if (!(await verifyRecaptchaToken(recaptchaToken))) {
+      return NextResponse.json({ success: false, error: 'reCAPTCHA verification failed' }, { status: 403 })
+    }
 
     // Send admin notification email with company info and calculation results
     await sendEmailViaBrevo(
       'teaminrealart@gmail.com',
       `Nouvelle simulation salon d'art - ${formData.firstName} ${formData.lastName}`,
-      createArtSalonAdminEmailTemplate(formData, results)
+      createArtSalonAdminEmailTemplate(results)
     )
 
     console.log('✅ Art salon info sent to admin successfully')

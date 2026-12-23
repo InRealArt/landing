@@ -91,13 +91,13 @@ export const step2Schema = z.object({
 })
 
 export const step3Schema = z.object({
-  hasPhysicalWorks: z.boolean({ required_error: 'Veuillez sélectionner une option' }),
+  hasPhysicalWorks: z.boolean({ error: 'Veuillez sélectionner une option' }),
 })
 
 export const step4Schema = z.object({
-  hasLegalRestrictions: z.boolean({ required_error: 'Veuillez sélectionner une option' }),
+  hasLegalRestrictions: z.boolean({ error: 'Veuillez sélectionner une option' }),
   willingToPromote: z.literal(true, {
-    errorMap: () => ({ message: 'Vous devez accepter de promouvoir le projet InRealArt' }),
+    error: 'Vous devez accepter de promouvoir le projet InRealArt',
   }),
 })
 

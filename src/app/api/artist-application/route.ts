@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
-import { sendEmailViaBrevo } from '@/utils/emailTemplates'
+import { verifyRecaptchaToken } from '@/lib/recaptcha'
+import { escapeFields, sendEmailViaBrevo } from '@/utils/emailTemplates'
 
 // ─── Zod schema ──────────────────────────────────────────────────────────────
 
@@ -38,13 +39,17 @@ const artistApplicationSchema = z.object({
   // Section 4
   hasLegalRestrictions: z.boolean(),
   willingToPromote: z.boolean(),
+
+  recaptchaToken: z.string().min(1),
 })
 
 // ─── Email template ───────────────────────────────────────────────────────────
 
 function createArtistApplicationEmailHtml(
-  data: z.infer<typeof artistApplicationSchema>
+  input: Omit<z.infer<typeof artistApplicationSchema>, 'recaptchaToken'>
 ): string {
+  // Saisies du visiteur : toujours échappées avant insertion dans le HTML
+  const data = escapeFields(input)
   const gold = '#b89c72'
   const dark = '#131313'
   const mid = '#1d1c1c'
@@ -179,7 +184,11 @@ function createArtistApplicationEmailHtml(
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const data = artistApplicationSchema.parse(body)
+    const { recaptchaToken, ...data } = artistApplicationSchema.parse(body)
+
+    if (!(await verifyRecaptchaToken(recaptchaToken))) {
+      return NextResponse.json({ success: false, message: 'validationErrors.generic.invalidData' }, { status: 403 })
+    }
 
     // Persist to database
     await prisma.artistApplicationForm.create({ data })

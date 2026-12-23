@@ -1,45 +1,13 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+import { verifyRecaptchaToken } from '@/lib/recaptcha'
+import { artSalonRequestSchema } from '@/utils/artSalonSchema'
 import { escapeHtml, sendEmailViaBrevo } from '@/utils/emailTemplates'
 import { emailHighlight, emailLayout, emailNote, emailRows, emailText } from '@/utils/emailLayout'
 import { generateArtSalonPDF } from '@/utils/pdfGenerator'
 
-// Schema for validating the request data
-const sendPDFSchema = z.object({
-  formData: z.object({
-    firstName: z.string(),
-    lastName: z.string(),
-    email: z.string().email(),
-    phone: z.string()
-  }),
-  results: z.object({
-    personalInfo: z.object({
-      firstName: z.string(),
-      lastName: z.string(),
-      email: z.string(),
-      phone: z.string()
-    }),
-    salonDetails: z.object({
-      name: z.string(),
-      formula: z.string(),
-      days: z.number(),
-      persons: z.number(),
-      accommodationComfort: z.string(),
-      professionalSupport: z.boolean()
-    }),
-    breakdown: z.object({
-      transport: z.number(),
-      accommodation: z.number(),
-      pass: z.number(),
-      comfortSupplement: z.number(),
-      total: z.number()
-    }),
-    totalPersons: z.number()
-  })
-})
-
 // Mail envoyé au visiteur ; withPdf = false quand la génération du PDF a échoué
-function createArtSalonUserEmailTemplate(results: z.infer<typeof sendPDFSchema>['results'], withPdf = true): string {
+function createArtSalonUserEmailTemplate(results: z.infer<typeof artSalonRequestSchema>['results'], withPdf = true): string {
   const { personalInfo, salonDetails, breakdown } = results
   const name = escapeHtml(`${personalInfo.firstName} ${personalInfo.lastName}`)
   const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
@@ -102,7 +70,7 @@ export async function POST(request: Request) {
     const body = await request.json()
     
     // Validate the request data
-    const result = sendPDFSchema.safeParse(body)
+    const result = artSalonRequestSchema.safeParse(body)
     if (!result.success) {
       return NextResponse.json(
         {
@@ -114,7 +82,14 @@ export async function POST(request: Request) {
       )
     }
 
-    const { formData, results } = result.data
+    const { formData, results, recaptchaToken } = result.data
+
+    if (!(await verifyRecaptchaToken(recaptchaToken))) {
+      return NextResponse.json(
+        { success: false, message: 'reCAPTCHA verification failed' },
+        { status: 403 }
+      )
+    }
 
     try {
       // Try to generate PDF

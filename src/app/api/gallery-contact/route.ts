@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { sendEmailViaBrevo } from '@/utils/emailTemplates'
+import { verifyRecaptchaToken } from '@/lib/recaptcha'
+import { escapeFields, sendEmailViaBrevo } from '@/utils/emailTemplates'
 
 // ─── Zod schema ──────────────────────────────────────────────────────────────
 
@@ -8,13 +9,16 @@ const galleryContactSchema = z.object({
   galleryName: z.string().min(2, 'validationErrors.galleryName.min'),
   email: z.string().email('validationErrors.email.invalid'),
   profile: z.string().min(10, 'validationErrors.profile.min'),
+  recaptchaToken: z.string().min(1),
 })
 
 // ─── Email template ───────────────────────────────────────────────────────────
 
 function createGalleryContactEmailHtml(
-  data: z.infer<typeof galleryContactSchema>
+  input: Omit<z.infer<typeof galleryContactSchema>, 'recaptchaToken'>
 ): string {
+  // Saisies du visiteur : toujours échappées avant insertion dans le HTML
+  const data = escapeFields(input)
   const gold = '#b89c72'
   const dark = '#131313'
   const mid = '#1d1c1c'
@@ -112,7 +116,11 @@ function createGalleryContactEmailHtml(
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const data = galleryContactSchema.parse(body)
+    const { recaptchaToken, ...data } = galleryContactSchema.parse(body)
+
+    if (!(await verifyRecaptchaToken(recaptchaToken))) {
+      return NextResponse.json({ success: false, message: 'validationErrors.generic.invalidData' }, { status: 403 })
+    }
 
     // Send notification email
     const htmlContent = createGalleryContactEmailHtml(data)
@@ -129,7 +137,7 @@ export async function POST(request: Request) {
     if (error instanceof z.ZodError) {
       // Map Zod errors to translatable keys
       const errors: Record<string, string> = {}
-      error.errors.forEach((err) => {
+      error.issues.forEach((err) => {
         const field = err.path[0] as string
         if (!errors[field]) {
           errors[field] = err.message
